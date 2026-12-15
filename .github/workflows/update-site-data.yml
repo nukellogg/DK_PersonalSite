@@ -1,0 +1,77 @@
+name: Update site data from Google Sheets
+
+# Fetches publication, photo, and USAID data from Google Sheets CSV exports
+# and commits updated JSON files. The push triggers the main deploy workflow.
+#
+# NOTE: This workflow uses public Google Sheets CSV export URLs. If the sheets
+# are made private, replace these URLs with a Google Apps Script web app URL
+# that proxies the data (deployed as "Execute as me" / "Anyone can access").
+
+on:
+  schedule:
+    - cron: '0 6 1 * *'  # 1st of each month at 6am UTC
+  workflow_dispatch:
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch sheet data
+        run: |
+          python -c "
+          import json, csv, io, urllib.request, os
+
+          SHEET_ID = '1SzAMvFY3X02loN2ZjhVX0TAcrxvEpW7boxwum2k32ig'
+          USAID_ID = '1sd3qFDIvT7_p2jcP6QtosGVKPH4de3jk1ZC8XEESIb0'
+          os.makedirs('data', exist_ok=True)
+
+          def fetch_csv(url):
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+              resp = urllib.request.urlopen(req)
+              text = resp.read().decode('utf-8')
+              reader = csv.reader(io.StringIO(text))
+              return list(reader)[1:]
+
+          rows = fetch_csv(f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Publications')
+          with open('data/research.json', 'w') as f:
+              json.dump(rows, f)
+          print(f'research.json: {len(rows)} rows')
+
+          rows = fetch_csv(f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Photos')
+          with open('data/photos.json', 'w') as f:
+              json.dump(rows, f)
+          print(f'photos.json: {len(rows)} rows')
+
+          rows = fetch_csv(f'https://docs.google.com/spreadsheets/d/{USAID_ID}/gviz/tq?tqx=out:csv&gid=0')
+          with open('data/usaid-docs.json', 'w') as f:
+              json.dump(rows, f)
+          print(f'usaid-docs.json: {len(rows)} rows')
+
+          rows = fetch_csv(f'https://docs.google.com/spreadsheets/d/{USAID_ID}/gviz/tq?tqx=out:csv&gid=184429750')
+          with open('data/usaid-alumni.json', 'w') as f:
+              json.dump(rows, f)
+          print(f'usaid-alumni.json: {len(rows)} rows')
+
+          print('All data files updated')
+          "
+
+      - name: Check for changes
+        id: changes
+        run: |
+          git diff --quiet data/ || echo "changed=true" >> $GITHUB_OUTPUT
+
+      - name: Commit and push
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/*.json
+          git commit -m "Update site data from Google Sheets"
+          git push

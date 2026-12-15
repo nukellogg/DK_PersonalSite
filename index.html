@@ -2825,10 +2825,9 @@ function refreshFromSheets(silent) {
   }
 
   // Refresh publications
-  fetch('https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=Research')
-    .then(function(r) { return r.text(); })
-    .then(function(csv) {
-      var rows = parseCSV(csv);
+  fetch('/data/research.json')
+    .then(function(r) { return r.json(); })
+    .then(function(rows) {
       var tbody = document.getElementById('pub-tbody');
       tbody.innerHTML = '';
       rows.forEach(function(f) {
@@ -2890,10 +2889,9 @@ function refreshFromSheets(silent) {
     });
 
   // Refresh photos
-  fetch('https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=Photos')
-    .then(function(r) { return r.text(); })
-    .then(function(csv) {
-      var rows = parseCSV(csv);
+  fetch('/data/photos.json')
+    .then(function(r) { return r.json(); })
+    .then(function(rows) {
       var months = {january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
       function dateNum(ds) {
         if (!ds) return 0;
@@ -2954,10 +2952,9 @@ function refreshFromSheets(silent) {
   var USAID_SHEET_ID = '1sd3qFDIvT7_p2jcP6QtosGVKPH4de3jk1ZC8XEESIb0';
 
   // Documents & Media tab
-  fetch('https://docs.google.com/spreadsheets/d/' + USAID_SHEET_ID + '/gviz/tq?tqx=out:csv&gid=0')
-    .then(function(r) { return r.text(); })
-    .then(function(csv) {
-      var rows = parseCSV(csv);
+  fetch('/data/usaid-docs.json')
+    .then(function(r) { return r.json(); })
+    .then(function(rows) {
       var docs = [];
       var media = [];
       var photos = [];
@@ -3030,10 +3027,9 @@ function refreshFromSheets(silent) {
     });
 
   // Alumni tab
-  fetch('https://docs.google.com/spreadsheets/d/' + USAID_SHEET_ID + '/gviz/tq?tqx=out:csv&gid=184429750')
-    .then(function(r) { return r.text(); })
-    .then(function(csv) {
-      var rows = parseCSV(csv);
+  fetch('/data/usaid-alumni.json')
+    .then(function(r) { return r.json(); })
+    .then(function(rows) {
       var alumniList = document.querySelector('#oce .oce-alumni-list');
       if (!alumniList) return;
       alumniList.innerHTML = '';

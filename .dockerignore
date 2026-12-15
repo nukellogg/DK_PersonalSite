@@ -1,5 +1,5 @@
 pipeline/
-data/
+data/*.csv
 web/
 .github/
 ArchiveMar2026OLDSITE/
