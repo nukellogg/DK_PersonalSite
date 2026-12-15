@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Photos | Dean Karlan</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Georgia', serif; color: #2c3e50; background: #f8f9fa; }
+  nav { background: #1a2332; position: sticky; top: 0; z-index: 100; }
+  nav .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; }
+  nav .site-name { color: #fff; font-size: 1.3rem; font-weight: 600; padding: 1rem 0; letter-spacing: 0.5px; text-decoration: none; }
+  nav a.back { color: #cbd5e1; text-decoration: none; font-size: 0.95rem; padding: 1.1rem 0; }
+  nav a.back:hover { color: #fff; }
+  main { max-width: 1100px; margin: 2rem auto; background: #fff; padding: 2.5rem; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); min-height: 500px; }
+  h1 { font-size: 1.5rem; color: #1a2332; margin-bottom: 0.3rem; }
+  .meta { color: #64748b; font-size: 0.95rem; margin-bottom: 1.2rem; }
+  .actions { margin-bottom: 1.5rem; }
+  .btn { display: inline-block; font-family: inherit; font-size: 0.9rem; color: #fff; background: #1e40af; border: 0; border-radius: 5px; padding: 0.5rem 0.9rem; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: #1e3a8a; }
+  h2 { font-size: 1.1rem; color: #1e40af; margin: 2rem 0 0.8rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
+  h2:first-of-type { margin-top: 0.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+  .grid.best { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .tile { position: relative; aspect-ratio: 1; background: #e2e8f0; border-radius: 4px; overflow: hidden; cursor: zoom-in; border: 0; padding: 0; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
+  .tile:hover img, .tile:focus-visible img { transform: scale(1.04); }
+  .tile .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .tile .play span { width: 46px; height: 46px; border-radius: 50%; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; }
+  .tile .play span::after { content: ''; border-left: 15px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent; margin-left: 4px; }
+  .tile .dur { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,0.6); color: #fff; font: 12px/1 system-ui, sans-serif; padding: 3px 5px; border-radius: 3px; }
+  .tile .star { position: absolute; left: 6px; top: 6px; color: #fbbf24; font-size: 15px; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+  .note { color: #64748b; font-size: 0.85rem; margin-top: 2rem; }
+
+  /* LIGHTBOX */
+  .lb { position: fixed; inset: 0; background: rgba(10,14,20,0.96); z-index: 1000; display: none; flex-direction: column; }
+  .lb.open { display: flex; }
+  .lb-stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0.5rem 3.5rem; }
+  .lb-stage img, .lb-stage video { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: #cbd5e1; font: 14px system-ui, sans-serif; padding: 0.7rem 1rem; }
+  .lb-bar .btn { font-family: system-ui, sans-serif; }
+  .lb-btn { position: absolute; background: rgba(255,255,255,0.08); color: #fff; border: 0; width: 44px; height: 44px; border-radius: 50%; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .lb-btn:hover { background: rgba(255,255,255,0.2); }
+  .lb-prev { left: 0.6rem; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 0.6rem; top: 50%; transform: translateY(-50%); }
+  .lb-close { right: 0.6rem; top: 0.6rem; }
+
+  @media (max-width: 768px) {
+    nav .nav-inner { padding: 0 1rem; }
+    main { margin: 0; border-radius: 0; padding: 1.2rem; }
+    .grid, .grid.best { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 3px; }
+    .lb-stage { padding: 0.5rem; }
+    .lb-prev, .lb-next { top: auto; bottom: 4rem; transform: none; }
+  }
+</style>
+</head>
+<body>
+<nav><div class="nav-inner"><a class="site-name" href="/">Dean Karlan</a><a class="back" href="/photos">&larr; All photos</a></div></nav>
+<main id="main"><p class="meta">Loading&hellip;</p></main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-stage" id="lb-stage"></div>
+  <div class="lb-bar"><span id="lb-count"></span><a class="btn" id="lb-dl" href="#" target="_blank" rel="noopener">Download full resolution</a></div>
+  <button class="lb-btn lb-prev" id="lb-prev" aria-label="Previous">&#8249;</button>
+  <button class="lb-btn lb-next" id="lb-next" aria-label="Next">&#8250;</button>
+  <button class="lb-btn lb-close" id="lb-close" aria-label="Close">&times;</button>
+</div>
+
+<script>
+(function () {
+  // /gallery/<slug> (or ?a=<slug> for local preview)
+  var slug = new URLSearchParams(location.search).get('a') ||
+             location.pathname.replace(/^\/gallery\/?/, '').replace(/\/$/, '');
+  var main = document.getElementById('main');
+  if (!/^[a-z0-9-]+$/.test(slug)) { main.innerHTML = '<p class="meta">Album not found.</p>'; return; }
+
+  var album, flat = [], cur = -1, media;
+  fetch('/data/albums/' + slug + '.json').then(function (r) {
+    if (!r.ok) throw new Error(r.status); return r.json();
+  }).then(render).catch(function () { main.innerHTML = '<p class="meta">Album not found.</p>'; });
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  function src(kind, it) { return media + '/' + album.slug + '/' + kind + '/' + it.id + (kind === 'v' ? '.mp4' : '.jpg'); }
+  function fmtDur(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+
+  function render(a) {
+    album = a; media = (a.media_base || '').replace(/\/$/, '');
+    document.title = a.title + ' | Dean Karlan';
+    var nP = 0, nV = 0;
+    a.sections.forEach(function (s) { s.items.forEach(function (it) { it.type === 'video' ? nV++ : nP++; }); });
+    var h = '<h1>' + esc(a.title) + '</h1><p class="meta">' + esc(a.date.replace(/\s+/g, ' ')) +
+            ' &middot; ' + nP + ' photos, ' + nV + ' videos</p>';
+    if (a.download_all) h += '<div class="actions"><a class="btn" href="' + esc(a.download_all) + '" rel="noopener">Download all (full resolution, zip)</a></div>';
+    a.sections.forEach(function (s) {
+      h += '<h2>' + esc(s.title) + '</h2><div class="grid' + (/-best$/.test(s.id) ? ' best' : '') + '">';
+      s.items.forEach(function (it) {
+        var i = flat.push(it) - 1;
+        h += '<button class="tile" data-i="' + i + '" aria-label="' + (it.type === 'video' ? 'Play video' : 'Open photo') + '">' +
+             '<img loading="lazy" src="' + src('t', it) + '" alt="">' +
+             (it.best && s.id.indexOf('-best') < 0 ? '<span class="star" title="Best">&#9733;</span>' : '') +
+             (it.type === 'video' ? '<span class="play"><span></span></span><span class="dur">' + fmtDur(it.duration) + '</span>' : '') +
+             '</button>';
+      });
+      h += '</div>';
+    });
+    main.innerHTML = h;
+    main.addEventListener('click', function (e) {
+      var t = e.target.closest('.tile'); if (t) open(+t.dataset.i);
+    });
+    var m = location.hash.match(/^#(.+)$/);
+    if (m) { var k = flat.findIndex(function (it) { return it.id === m[1]; }); if (k >= 0) open(k); }
+  }
+
+  var lb = document.getElementById('lb'), stage = document.getElementById('lb-stage');
+  var dl = document.getElementById('lb-dl'), count = document.getElementById('lb-count');
+  function open(i) {
+    cur = (i + flat.length) % flat.length;
+    var it = flat[cur];
+    stage.innerHTML = it.type === 'video'
+      ? '<video controls autoplay playsinline preload="metadata" poster="' + src('w', it) + '" src="' + src('v', it) + '"></video>'
+      : '<img src="' + src('w', it) + '" alt="">';
+    if (it.original) { dl.href = it.original; dl.style.display = ''; } else { dl.style.display = 'none'; }
+    count.textContent = (cur + 1) + ' / ' + flat.length;
+    lb.classList.add('open'); document.body.style.overflow = 'hidden';
+    history.replaceState(null, '', '#' + it.id);
+    // Preload neighbours
+    [cur + 1, cur - 1].forEach(function (j) { var n = flat[(j + flat.length) % flat.length]; (new Image()).src = src('w', n); });
+  }
+  function close() {
+    lb.classList.remove('open'); stage.innerHTML = ''; document.body.style.overflow = '';
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  document.getElementById('lb-prev').onclick = function () { open(cur - 1); };
+  document.getElementById('lb-next').onclick = function () { open(cur + 1); };
+  document.getElementById('lb-close').onclick = close;
+  stage.addEventListener('click', function (e) { if (e.target === stage) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') open(cur - 1);
+    else if (e.key === 'ArrowRight') open(cur + 1);
+  });
+  var x0 = null;
+  stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) open(cur + (dx < 0 ? 1 : -1));
+  });
+})();
+</script>
+</body>
+</html>
