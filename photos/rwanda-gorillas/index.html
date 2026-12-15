@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rwanda Gorilla Trek — Dean Karlan</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%2300c9b7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='url(%23g)'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Century Gothic,Futura,Avenir,sans-serif' font-size='30' font-weight='bold' fill='white'%3EDK%3C/text%3E%3C/svg%3E">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Georgia', serif; color: #2c3e50; background: #f8f9fa; }
+
+nav { background: #1a2332; padding: 0; position: sticky; top: 0; z-index: 100; }
+nav .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; }
+nav .site-name { color: #fff; font-size: 1.3rem; font-weight: 600; padding: 1rem 0; letter-spacing: 0.5px; text-decoration: none; }
+nav .back-link { color: #cbd5e1; text-decoration: none; font-size: 0.95rem; padding: 1.1rem 1.2rem; transition: all 0.2s; }
+nav .back-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+
+.album-header {
+  max-width: 1100px; margin: 2rem auto 0; background: #fff;
+  padding: 2.5rem 2.5rem 1.5rem; border-radius: 8px 8px 0 0;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.album-header h1 { font-size: 1.6rem; color: #1a2332; margin-bottom: 0.4rem; }
+.album-meta { font-size: 0.9rem; color: #64748b; margin-bottom: 1rem; }
+.album-meta span { margin-right: 1.5rem; }
+
+.album-body {
+  max-width: 1100px; margin: 0 auto 2rem; background: #fff;
+  padding: 0 2.5rem 2.5rem; border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.section-label {
+  font-size: 0.85rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 1px; color: #3b82f6; padding: 1.5rem 0 0.8rem;
+  border-bottom: 2px solid #e2e8f0; margin-bottom: 1rem;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-bottom: 1.5rem;
+}
+.gallery-grid.best {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+
+.gallery-item {
+  position: relative; cursor: pointer; overflow: hidden;
+  border-radius: 4px; background: #e2e8f0;
+  aspect-ratio: 4/3;
+}
+.gallery-item img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.3s;
+}
+.gallery-item:hover img { transform: scale(1.05); }
+.gallery-item.video::after {
+  content: '▶'; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2.5rem; color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+
+/* Lightbox */
+.lightbox {
+  display: none; position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,0.92); align-items: center; justify-content: center;
+  flex-direction: column;
+}
+.lightbox.open { display: flex; }
+.lightbox img, .lightbox video {
+  max-width: 90vw; max-height: 80vh; object-fit: contain; border-radius: 4px;
+}
+.lightbox-close {
+  position: absolute; top: 1rem; right: 1.5rem; font-size: 2rem;
+  color: #fff; cursor: pointer; background: none; border: none;
+  opacity: 0.7; transition: opacity 0.2s;
+}
+.lightbox-close:hover { opacity: 1; }
+.lightbox-nav {
+  position: absolute; top: 50%; font-size: 2.5rem; color: #fff;
+  cursor: pointer; background: none; border: none; padding: 1rem;
+  opacity: 0.6; transition: opacity 0.2s; transform: translateY(-50%);
+}
+.lightbox-nav:hover { opacity: 1; }
+.lightbox-nav.prev { left: 0.5rem; }
+.lightbox-nav.next { right: 0.5rem; }
+.lightbox-actions {
+  margin-top: 1rem; display: flex; gap: 1rem;
+}
+.lightbox-actions a {
+  color: #cbd5e1; text-decoration: none; font-size: 0.85rem;
+  padding: 0.4rem 1rem; border: 1px solid #475569; border-radius: 4px;
+  transition: all 0.2s;
+}
+.lightbox-actions a:hover { color: #fff; border-color: #fff; }
+.lightbox-counter {
+  color: #64748b; font-size: 0.8rem; margin-top: 0.6rem;
+}
+
+/* Download all button */
+.download-all {
+  display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem;
+  background: #1a2332; color: #fff; text-decoration: none;
+  border-radius: 6px; font-size: 0.85rem; transition: background 0.2s;
+}
+.download-all:hover { background: #2a3a52; }
+
+@media (max-width: 640px) {
+  .album-header, .album-body { padding-left: 1rem; padding-right: 1rem; }
+  .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px; }
+  .gallery-grid.best { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+  nav .nav-inner { padding: 0 1rem; }
+  .album-header h1 { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="site-name" href="/">Dean Karlan</a>
+    <a class="back-link" href="/#photos">← Photos</a>
+  </div>
+</nav>
+
+<div class="album-header">
+  <h1>Rwanda, Gorilla Trek in Volcanoes National Park</h1>
+  <div class="album-meta">
+    <span>December 2026</span>
+    <span>Volcanoes National Park, Rwanda</span>
+  </div>
+</div>
+
+<div class="album-body">
+
+  <div class="section-label">Best</div>
+  <div class="gallery-grid best" id="best-grid"></div>
+
+  <div class="section-label">All Photos</div>
+  <div class="gallery-grid" id="main-grid"></div>
+
+  <div class="section-label">Video</div>
+  <div class="gallery-grid" id="video-grid"></div>
+
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+  <button class="lightbox-nav prev" onclick="navLightbox(-1)">&#8249;</button>
+  <button class="lightbox-nav next" onclick="navLightbox(1)">&#8250;</button>
+  <div id="lightbox-content"></div>
+  <div class="lightbox-actions" id="lightbox-actions"></div>
+  <div class="lightbox-counter" id="lightbox-counter"></div>
+</div>
+
+<script>
+var PHOTOS = [
+  {f:"2026-12-01_07.09.14",best:false},
+  {f:"2026-12-01_08.43.24",best:false},
+  {f:"2026-12-01_09.43.49",best:false},
+  {f:"2026-12-01_09.47.16",best:false},
+  {f:"2026-12-01_09.47.41",best:false},
+  {f:"2026-12-01_09.47.41-1",best:false},
+  {f:"2026-12-01_09.47.56",best:false},
+  {f:"2026-12-01_09.48.05",best:false},
+  {f:"2026-12-01_09.51.04",best:false},
+  {f:"2026-12-01_09.54.42",best:false},
+  {f:"2026-12-01_09.55.10",best:false},
+  {f:"2026-12-01_09.56.25",best:false},
+  {f:"2026-12-01_09.57.10",best:false},
+  {f:"2026-12-01_09.57.42",best:true},
+  {f:"2026-12-01_09.57.48",best:false},
+  {f:"2026-12-01_09.58.29",best:false},
+  {f:"2026-12-01_09.58.56",best:true},
+  {f:"2026-12-01_09.59.14",best:false},
+  {f:"2026-12-01_09.59.17",best:true},
+  {f:"2026-12-01_10.01.57",best:true},
+  {f:"2026-12-01_10.02.42",best:false},
+  {f:"2026-12-01_10.04.54",best:true},
+  {f:"2026-12-01_10.05.00",best:false},
+  {f:"2026-12-01_10.15.10",best:false},
+  {f:"2026-12-01_10.15.17",best:false},
+  {f:"2026-12-01_10.15.53",best:false},
+  {f:"2026-12-01_10.17.11",best:false},
+  {f:"2026-12-01_10.19.20",best:false},
+  {f:"2026-12-01_10.19.59",best:true},
+  {f:"2026-12-01_10.20.03",best:false},
+  {f:"2026-12-01_10.20.22",best:false},
+  {f:"2026-12-01_10.20.52",best:false},
+  {f:"2026-12-01_10.21.08",best:false},
+  {f:"2026-12-01_10.21.47",best:false},
+  {f:"2026-12-01_10.22.04",best:true},
+  {f:"2026-12-01_10.26.36",best:false},
+  {f:"2026-12-01_10.32.07",best:false},
+  {f:"2026-12-01_10.32.50",best:false},
+  {f:"2026-12-01_10.34.02",best:true}
+];
+
+var VIDEOS = [
+  {f:"2026-12-01_09.48.21_clip", note:"Clip (24s)"},
+  {f:"2026-12-01_09.57.55", note:"Full video"},
+  {f:"2026-12-01_10.05.52_clip", note:"Clip (52s)"},
+  {f:"2026-12-01_10.17.14_clip", note:"Clip (23s)"},
+  {f:"2026-12-01_10.38.54", note:"Full video"},
+  {f:"2026-12-01_10.39.24_clip", note:"Clip (25s)"}
+];
+
+var allItems = [];
+var currentIdx = 0;
+
+function thumbUrl(slug) { return 'thumb/' + slug + '.jpg'; }
+function webUrl(slug) { return 'web/' + slug + '.jpg'; }
+
+function buildGallery() {
+  var bestGrid = document.getElementById('best-grid');
+  var mainGrid = document.getElementById('main-grid');
+  var videoGrid = document.getElementById('video-grid');
+
+  PHOTOS.forEach(function(p, i) {
+    var div = document.createElement('div');
+    div.className = 'gallery-item';
+    div.innerHTML = '<img src="' + thumbUrl(p.f) + '" alt="Gorilla trek photo" loading="lazy">';
+    div.onclick = function() { openLightbox(allItems.indexOf(p)); };
+    if (p.best) bestGrid.appendChild(div.cloneNode(true));
+    // Clone needs onclick re-bound
+    if (p.best) {
+      bestGrid.lastChild.onclick = function() { openLightbox(allItems.indexOf(p)); };
+    }
+    mainGrid.appendChild(div);
+    allItems.push(p);
+  });
+
+  VIDEOS.forEach(function(v) {
+    var div = document.createElement('div');
+    div.className = 'gallery-item video';
+    div.innerHTML = '<img src="thumb/' + v.f + '.jpg" alt="' + v.note + '" loading="lazy" onerror="this.parentElement.style.background=\'#1a2332\'">';
+    div.onclick = function() { openLightbox(allItems.indexOf(v)); };
+    videoGrid.appendChild(div);
+    allItems.push(v);
+  });
+}
+
+function openLightbox(idx) {
+  currentIdx = idx;
+  var lb = document.getElementById('lightbox');
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  showItem(idx);
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+  var content = document.getElementById('lightbox-content');
+  content.innerHTML = '';
+}
+
+function navLightbox(dir) {
+  currentIdx = (currentIdx + dir + allItems.length) % allItems.length;
+  showItem(currentIdx);
+}
+
+function showItem(idx) {
+  var item = allItems[idx];
+  var content = document.getElementById('lightbox-content');
+  var actions = document.getElementById('lightbox-actions');
+  var counter = document.getElementById('lightbox-counter');
+
+  if (item.note) {
+    content.innerHTML = '<div style="color:#fff;text-align:center;padding:3rem"><p style="font-size:1.2rem">' + item.note + '</p><p style="color:#64748b;margin-top:0.5rem">Video playback coming soon</p></div>';
+    actions.innerHTML = '';
+  } else {
+    content.innerHTML = '<img src="' + webUrl(item.f) + '" alt="Gorilla trek photo">';
+    actions.innerHTML = '';
+  }
+  counter.textContent = (idx + 1) + ' / ' + allItems.length;
+}
+
+document.addEventListener('keydown', function(e) {
+  var lb = document.getElementById('lightbox');
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') navLightbox(-1);
+  if (e.key === 'ArrowRight') navLightbox(1);
+});
+
+buildGallery();
+</script>
+</body>
+</html>
