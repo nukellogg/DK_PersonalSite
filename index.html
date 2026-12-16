@@ -2809,6 +2809,25 @@ function refreshFromSheets(silent) {
 
   function escHTML(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
+  // The Sheet sync can write dates as ISO timestamps (e.g. 2005-02-01T06:00:00.000Z) and
+  // numbers as numbers. Turn every cell back into the text the Sheet shows.
+  var MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function normRows(rows, monthYear) {
+    return (rows || []).map(function(r) {
+      return (r || []).map(function(c) {
+        if (c === null || c === undefined) return '';
+        if (typeof c !== 'string') return String(c);
+        var m = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.exec(c);
+        if (!m) return c;
+        var d = new Date(c);
+        if (isNaN(d)) return c;
+        // Sheet dates are local midnight in US time, which is the same calendar day in UTC.
+        if (monthYear) return MONTHS_LONG[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+        return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '/' + d.getUTCFullYear();
+      });
+    });
+  }
+
   function parseDate(ds) {
     if (!ds) return { sort: '0000-00', display: '' };
     var mn = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -2827,6 +2846,7 @@ function refreshFromSheets(silent) {
   // Refresh publications
   fetch('/data/research.json')
     .then(function(r) { return r.json(); })
+    .then(function(rows) { return normRows(rows, false); })
     .then(function(rows) {
       var tbody = document.getElementById('pub-tbody');
       tbody.innerHTML = '';
@@ -2891,6 +2911,7 @@ function refreshFromSheets(silent) {
   // Refresh photos
   fetch('/data/photos.json')
     .then(function(r) { return r.json(); })
+    .then(function(rows) { return normRows(rows, true); })
     .then(function(rows) {
       var months = {january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
       function dateNum(ds) {
@@ -2954,6 +2975,7 @@ function refreshFromSheets(silent) {
   // Documents & Media tab
   fetch('/data/usaid-docs.json')
     .then(function(r) { return r.json(); })
+    .then(function(rows) { return normRows(rows, false); })
     .then(function(rows) {
       var docs = [];
       var media = [];
@@ -3029,6 +3051,7 @@ function refreshFromSheets(silent) {
   // Alumni tab
   fetch('/data/usaid-alumni.json')
     .then(function(r) { return r.json(); })
+    .then(function(rows) { return normRows(rows, false); })
     .then(function(rows) {
       var alumniList = document.querySelector('#oce .oce-alumni-list');
       if (!alumniList) return;
