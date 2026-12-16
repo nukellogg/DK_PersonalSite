@@ -113,7 +113,7 @@
   .album-list a:hover { background: #f8fafc; }
   .album-list .album-title { font-size: 0.88rem; color: #334155; font-weight: 500; flex: 1; min-width: 0; }
   .album-list .album-date { font-size: 0.82rem; color: #64748b; width: 8.5rem; flex-shrink: 0; }
-  .album-sort-head { display: flex; gap: 0.8rem; padding: 0.4rem 0.3rem; border-bottom: 2px solid #e2e8f0; margin-top: 0.5rem; }
+  .album-list .album-sort-head, .album-sort-head { display: flex; gap: 0.8rem; padding: 0.4rem 0.3rem; border-bottom: 2px solid #e2e8f0; }
   .album-sort-head button { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: #3b82f6; text-align: left; }
   .album-sort-head button:hover { color: #1e3a8a; }
   .album-sort-head .album-sort-date { width: 8.5rem; flex-shrink: 0; }
@@ -2671,7 +2671,7 @@ function photoDateNum(ds) {
 }
 function setPhotoSort(col) {
   if (photoSort.col === col) photoSort.asc = !photoSort.asc;
-  else { photoSort.col = col; photoSort.asc = (col === 'location'); }
+  else { photoSort.col = col; photoSort.asc = (col === 'album'); }
   renderPhotoList();
 }
 function renderPhotoList() {
@@ -2698,11 +2698,6 @@ function renderPhotoList() {
   });
   container.innerHTML = '';
   var arrow = function(c) { return photoSort.col === c ? (photoSort.asc ? ' &#9650;' : ' &#9660;') : ' <span class="sort-idle">&#8693;</span>'; };
-  var head = document.createElement('div');
-  head.className = 'album-sort-head';
-  head.innerHTML = '<button type="button" class="album-sort-date" onclick="setPhotoSort(\'date\')">Date' + arrow('date') + '</button>' +
-                   '<button type="button" class="album-sort-loc" onclick="setPhotoSort(\'location\')">Location' + arrow('location') + '</button>';
-  container.appendChild(head);
   ['Travel Photos','Family Photos','Bike Trips','Project Photos','Other'].forEach(function(gn) {
     if (!photoGroups[gn] || !photoGroups[gn].length) return;
     var h3 = document.createElement('h3');
@@ -2714,6 +2709,11 @@ function renderPhotoList() {
     var ul = document.createElement('ul');
     ul.className = 'album-list';
     if (collapsed[gn]) ul.style.display = 'none';
+    var head = document.createElement('li');
+    head.className = 'album-sort-head';
+    head.innerHTML = '<button type="button" class="album-sort-date" onclick="setPhotoSort(\'date\')">Date' + arrow('date') + '</button>' +
+                     '<button type="button" class="album-sort-loc" onclick="setPhotoSort(\'album\')">Album' + arrow('album') + '</button>';
+    ul.appendChild(head);
     photoGroups[gn].forEach(function(a) {
       var dateDisplay = a.date ? a.date.replace(/\s+/g,' ').trim() : '';
       var li = document.createElement('li');

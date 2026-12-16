@@ -132,8 +132,11 @@ nav li a:hover, nav li a.active { color: #fff; background: rgba(255,255,255,0.08
 .gallery-item img { height: auto; display: block; }
 .gallery-item .dur { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.75rem; padding: 1px 6px; border-radius: 3px; font-family: sans-serif; }
 @media (max-width: 640px) {
-  .gallery-grid { column-width: 110px; }
-  .gallery-grid.best { column-width: 150px; }
+  .gallery-grid { column-width: 72px; column-gap: 3px; }
+  .gallery-item { margin-bottom: 3px; }
+  .gallery-item .dur { font-size: 0.6rem; right: 3px; bottom: 3px; padding: 0 3px; }
+  .gallery-item.video::after { font-size: 1.4rem; }
+  .gallery-grid.best { column-width: 100px; }
 }
 </style>
 </head>
