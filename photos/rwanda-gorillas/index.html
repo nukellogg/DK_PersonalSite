@@ -138,6 +138,15 @@ nav li a:hover, nav li a.active { color: #fff; background: rgba(255,255,255,0.08
   .gallery-item.video::after { font-size: 1.4rem; }
   .gallery-grid.best { column-width: 100px; }
 }
+  .nl-short { display: none; }
+  @media (max-width: 768px) {
+    nav .nav-inner { flex-direction: row; justify-content: center; padding: 0 0.3rem; }
+    nav .site-name { display: none; }
+    nav ul { flex-wrap: nowrap; justify-content: center; overflow-x: auto; align-items: center; }
+    nav li a { padding: 0.75rem 0.45rem; font-size: 0.78rem; white-space: nowrap; line-height: 1.2 !important; }
+    nav .nl-long { display: none; }
+    nav .nl-short { display: inline; }
+  }
 </style>
 </head>
 <body>
@@ -148,10 +157,10 @@ nav li a:hover, nav li a.active { color: #fff; background: rgba(255,255,255,0.08
     <ul>
       <li><a href="/">Home</a></li>
       <li><a href="https://drive.google.com/file/d/1ew7vB3uoib5L1WZr1g5mdxZ8Z6TP7IA9/view?usp=drive_link" target="_blank">CV</a></li>
-      <li><a href="/publications">Publications</a></li>
+      <li><a href="/publications"><span class="nl-long">Publications and Data</span><span class="nl-short">Publications<br>and Data</span></a></li>
       <li><a href="/books">Books</a></li>
-      <li><a href="/usaid" style="text-align:center; line-height:1.3;">OCE@USAID<br>Museum</a></li>
-      <li><a href="https://deankarlan.substack.com/" target="_blank" style="text-align:center; line-height:1.3;">Bald Assertions<br><span style="font-size:0.78em;">(substack)</span></a></li>
+      <li><a href="/usaid" style="text-align:center; line-height:1.3;"><span class="nl-long">OCE@USAID<br>Museum</span><span class="nl-short">USAID</span></a></li>
+      <li><a href="https://deankarlan.substack.com/" target="_blank" style="text-align:center; line-height:1.3;"><span class="nl-long">Bald Assertions<br><span style="font-size:0.78em;">(substack)</span></span><span class="nl-short">Substack</span></a></li>
       <li><a href="/photos" class="active">Photos</a></li>
     </ul>
   </div>
