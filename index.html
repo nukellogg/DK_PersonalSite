@@ -2560,7 +2560,7 @@ function showPage(id, el, skipPush) {
     });
   }
   window.scrollTo(0, 0);
-  if (elId === 'photos') { initPhotoBanner(); initTravelMap(); }
+  if (elId === 'photos') { initPhotoBanner(); initTravelMap(); setTimeout(function() { if (travelMap) travelMap.invalidateSize(); }, 50); }
   // Update page title
   var pageTitles = { home: 'Dean Karlan', publications: 'Dean Karlan - Publications', books: 'Dean Karlan - Books', oce: 'Dean Karlan - OCE USAID Museum', photos: 'Dean Karlan - Photos' };
   document.title = pageTitles[elId] || 'Dean Karlan';

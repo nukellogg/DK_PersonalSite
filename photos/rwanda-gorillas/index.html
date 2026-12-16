@@ -117,6 +117,17 @@ nav .back-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
   nav .nav-inner { padding: 0 1rem; }
   .album-header h1 { font-size: 1.2rem; }
 }
+
+/* Masonry layout */
+.gallery-grid { display: block; column-width: 170px; column-gap: 6px; }
+.gallery-grid.best { column-width: 230px; }
+.gallery-item { aspect-ratio: auto; margin-bottom: 6px; break-inside: avoid; display: block; }
+.gallery-item img { height: auto; display: block; }
+.gallery-item .dur { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.75rem; padding: 1px 6px; border-radius: 3px; font-family: sans-serif; }
+@media (max-width: 640px) {
+  .gallery-grid { column-width: 110px; }
+  .gallery-grid.best { column-width: 150px; }
+}
 </style>
 </head>
 <body>
@@ -124,7 +135,7 @@ nav .back-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
 <nav>
   <div class="nav-inner">
     <a class="site-name" href="/">Dean Karlan</a>
-    <a class="back-link" href="/#photos">← Photos</a>
+    <a class="back-link" href="/photos">← Photos</a>
   </div>
 </nav>
 
@@ -138,7 +149,7 @@ nav .back-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
 
 <div class="album-body">
 
-  <div class="section-label">Best</div>
+  <div class="section-label">Highlights</div>
   <div class="gallery-grid best" id="best-grid"></div>
 
   <div class="section-label">All Photos</div>
@@ -146,6 +157,9 @@ nav .back-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
 
   <div class="section-label">Video</div>
   <div class="gallery-grid" id="video-grid"></div>
+
+  <div class="section-label">Chris's videos</div>
+  <div class="gallery-grid" id="chris-video-grid"></div>
 
 </div>
 
@@ -201,13 +215,28 @@ var PHOTOS = [
   {f:"2026-12-01_10.34.02",best:true}
 ];
 
+var MEDIA = "https://pub-6f977a1c59704c2fa286ba53f360fd93.r2.dev/rwanda-gorillas/";
 var VIDEOS = [
-  {f:"2026-12-01_09.48.21_clip", note:"Clip (24s)"},
-  {f:"2026-12-01_09.57.55", note:"Full video"},
-  {f:"2026-12-01_10.05.52_clip", note:"Clip (52s)"},
-  {f:"2026-12-01_10.17.14_clip", note:"Clip (23s)"},
-  {f:"2026-12-01_10.38.54", note:"Full video"},
-  {f:"2026-12-01_10.39.24_clip", note:"Clip (25s)"}
+  {v:"2026-12-01-09-48-21-clip", d:26},
+  {v:"2026-12-01-09-57-55", d:26},
+  {v:"2026-12-01-10-05-52-clip", d:54},
+  {v:"2026-12-01-10-17-14-clip", d:26},
+  {v:"2026-12-01-10-38-54", d:10},
+  {v:"2026-12-01-10-39-24-clip", d:25}
+];
+var CHRIS_VIDEOS = [
+  {v:"pxl-20261201-074953337-clip", d:10},
+  {v:"pxl-20261201-075207537-clip", d:18},
+  {v:"pxl-20261201-075814779", d:16},
+  {v:"pxl-20261201-080349923-clip", d:25},
+  {v:"pxl-20261201-080522421-clip", d:55},
+  {v:"pxl-20261201-080905272-clip", d:14},
+  {v:"pxl-20261201-081710449-clip", d:24},
+  {v:"pxl-20261201-082223937", d:3},
+  {v:"pxl-20261201-083443130-clip", d:26},
+  {v:"pxl-20261201-083546281-clip", d:26},
+  {v:"pxl-20261201-083853228", d:10},
+  {v:"pxl-20261201-083923502-clip", d:33}
 ];
 
 var allItems = [];
@@ -235,14 +264,18 @@ function buildGallery() {
     allItems.push(p);
   });
 
-  VIDEOS.forEach(function(v) {
-    var div = document.createElement('div');
-    div.className = 'gallery-item video';
-    div.innerHTML = '<img src="thumb/' + v.f + '.jpg" alt="' + v.note + '" loading="lazy" onerror="this.parentElement.style.background=\'#1a2332\'">';
-    div.onclick = function() { openLightbox(allItems.indexOf(v)); };
-    videoGrid.appendChild(div);
-    allItems.push(v);
-  });
+  function addVideos(list, grid) {
+    list.forEach(function(v) {
+      var div = document.createElement('div');
+      div.className = 'gallery-item video';
+      div.innerHTML = '<img src="' + MEDIA + 't/' + v.v + '.jpg" alt="Gorilla trek video" loading="lazy"><span class="dur">' + Math.floor(v.d / 60) + ':' + ('0' + (v.d % 60)).slice(-2) + '</span>';
+      div.onclick = function() { openLightbox(allItems.indexOf(v)); };
+      grid.appendChild(div);
+      allItems.push(v);
+    });
+  }
+  addVideos(VIDEOS, videoGrid);
+  addVideos(CHRIS_VIDEOS, document.getElementById('chris-video-grid'));
 }
 
 function openLightbox(idx) {
@@ -271,8 +304,8 @@ function showItem(idx) {
   var actions = document.getElementById('lightbox-actions');
   var counter = document.getElementById('lightbox-counter');
 
-  if (item.note) {
-    content.innerHTML = '<div style="color:#fff;text-align:center;padding:3rem"><p style="font-size:1.2rem">' + item.note + '</p><p style="color:#64748b;margin-top:0.5rem">Video playback coming soon</p></div>';
+  if (item.v) {
+    content.innerHTML = '<video controls autoplay playsinline preload="metadata" poster="' + MEDIA + 't/' + item.v + '-large.jpg" src="' + MEDIA + 'v/' + item.v + '.mp4"></video>';
     actions.innerHTML = '';
   } else {
     content.innerHTML = '<img src="' + webUrl(item.f) + '" alt="Gorilla trek photo">';
