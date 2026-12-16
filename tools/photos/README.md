@@ -12,3 +12,22 @@ Dropbox (`Photos/Trips/<album>/`).
    (keys from the environment only, never committed).
 4. Set `media_base` (public R2 URL) and optional `download_all` / `originals` in the config, rebuild, copy `<scratch>/<slug>.json` to `data/albums/`.
 5. Anything shot at or near home: set `"no_download": true`.
+
+## Migrated albums (2026-12, replaces the Google Photos links)
+
+`migrate_album.py` turns a folder (a Dropbox trip folder or a Google Takeout album
+folder) into a site album in one step:
+
+    python3 tools/photos/migrate_album.py --src DIR --slug qatar-2014 --title "Qatar" \
+        --date "March  2014" --place "Doha, Qatar" --source "<where the originals are>" --upload
+
+- All media lives on R2 under `<slug>/`: `w/` 2000 px, `t/` 480 px thumbnails and video
+  posters, `v/` 720p videos, `o/` full-resolution originals with GPS removed (served with
+  `Content-Disposition: attachment` for the lightbox's download button).
+- The repo gets only `photos/<slug>/index.html` (built from `album_template.html`, using the
+  shared `photos/_shared/album.css` and `album.js`) and the manifest in `tools/photos/albums/`.
+- Highlights (about 8) are picked automatically: sharp, well exposed, colourful photos spread
+  across the album's timeline, skipping near-duplicates. Edit `hl` in the page data to change.
+- `--no-download` hides the download button (use for anything shot at or near home).
+- After the page is live, set the album's URL in the Sheet's Photos tab to
+  `https://www.deankarlan.com/photos/<slug>/`.
