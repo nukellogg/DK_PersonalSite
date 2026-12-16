@@ -118,27 +118,16 @@ nav .back-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
   .album-header h1 { font-size: 1.2rem; }
 }
 
-/* Layout options (preview with ?layout=a|b|c) */
-body.layout-a .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 4px; }
-body.layout-a .gallery-grid.best { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
-body.layout-a .gallery-item { aspect-ratio: 1/1; }
-
-body.layout-b .gallery-grid { display: flex; flex-wrap: wrap; gap: 4px; }
-body.layout-b .gallery-grid::after { content: ''; flex-grow: 999; }
-body.layout-b .gallery-item { aspect-ratio: auto; height: 170px; flex: 0.75 1 128px; }
-body.layout-b .gallery-grid.best .gallery-item { height: 230px; }
-body.layout-b .gallery-item:hover img { transform: none; opacity: 0.85; }
-
-body.layout-c .gallery-grid { display: block; column-width: 170px; column-gap: 6px; }
-body.layout-c .gallery-grid.best { column-width: 230px; }
-body.layout-c .gallery-item { aspect-ratio: auto; margin-bottom: 6px; break-inside: avoid; display: block; }
-body.layout-c .gallery-item img { height: auto; display: block; }
-body.layout-c .gallery-item.video { aspect-ratio: 4/3; }
-body.layout-c .gallery-item.video img { height: 100%; }
+/* Masonry layout */
+.gallery-grid { display: block; column-width: 170px; column-gap: 6px; }
+.gallery-grid.best { column-width: 230px; }
+.gallery-item { aspect-ratio: auto; margin-bottom: 6px; break-inside: avoid; display: block; }
+.gallery-item img { height: auto; display: block; }
+.gallery-item.video { aspect-ratio: 4/3; }
+.gallery-item.video img { height: 100%; }
 @media (max-width: 640px) {
-  body.layout-b .gallery-item { height: 110px; }
-  body.layout-b .gallery-grid.best .gallery-item { height: 150px; }
-  body.layout-c .gallery-grid { column-width: 110px; }
+  .gallery-grid { column-width: 110px; }
+  .gallery-grid.best { column-width: 150px; }
 }
 </style>
 </head>
@@ -313,17 +302,6 @@ document.addEventListener('keydown', function(e) {
 });
 
 buildGallery();
-(function() {
-  var m = /[?&]layout=([abc])/.exec(location.search);
-  if (!m) return;
-  document.body.classList.add('layout-' + m[1]);
-  if (m[1] === 'b') {
-    document.querySelectorAll('.gallery-item img').forEach(function(img) {
-      function size() { if (img.naturalWidth) { var r = img.naturalWidth / img.naturalHeight; img.parentElement.style.flex = r + ' 1 ' + Math.round(170 * r) + 'px'; } }
-      if (img.complete) size(); else img.addEventListener('load', size);
-    });
-  }
-})();
 </script>
 </body>
 </html>
