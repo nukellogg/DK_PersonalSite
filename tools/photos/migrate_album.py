@@ -186,9 +186,8 @@ def pick_highlights(items, k):
     imgs = [i for i in items if not i.get("v")]
     if not imgs:
         return
-    if len(imgs) <= 4:
-        k = 1
-    k = min(k, len(imgs))
+    # about one highlight per four photos, at most k (default 8), at least 1
+    k = max(1, min(k, round(len(imgs) / 4)))
     def z(key):
         v = np.array([i["_q"][key] for i in imgs])
         return (v - v.mean()) / (v.std() + 1e-9)
