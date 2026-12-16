@@ -96,7 +96,7 @@
   /* PHOTOS - BANNER COLLAGE */
   .photo-banner { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 200px; gap: 4px; border-radius: 8px; overflow: hidden; margin-bottom: 2rem; }
   .photo-banner img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s; }
-  #travel-map { height: 420px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.12); margin-bottom: 2rem; }
+  #travel-map { height: 420px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.12); margin-bottom: 2rem; position: relative; z-index: 0; }
   .album-dot { width: 10px; height: 10px; background: #1e40af; border: 2px solid white; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.35); cursor: pointer; transition: transform 0.15s; }
   .album-dot:hover { background: #2563eb; transform: scale(1.6); }
   .album-tooltip { font-family: system-ui, sans-serif; font-size: 0.82rem; padding: 4px 8px; border-radius: 6px; }
@@ -112,7 +112,12 @@
   .album-list a { display: flex; align-items: center; gap: 0.8rem; padding: 0.5rem 0.3rem; text-decoration: none; color: inherit; transition: background 0.15s; border-radius: 4px; }
   .album-list a:hover { background: #f8fafc; }
   .album-list .album-title { font-size: 0.88rem; color: #334155; font-weight: 500; flex: 1; min-width: 0; }
-  .album-list .album-date { font-size: 0.78rem; color: #94a3b8; margin-left: 0.3rem; flex-shrink: 0; }
+  .album-list .album-date { font-size: 0.82rem; color: #64748b; width: 8.5rem; flex-shrink: 0; }
+  .album-sort-head { display: flex; gap: 0.8rem; padding: 0.4rem 0.3rem; border-bottom: 2px solid #e2e8f0; margin-top: 0.5rem; }
+  .album-sort-head button { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: #3b82f6; text-align: left; }
+  .album-sort-head button:hover { color: #1e3a8a; }
+  .album-sort-head .album-sort-date { width: 8.5rem; flex-shrink: 0; }
+  .album-sort-head .sort-idle { color: #cbd5e1; }
 
   /* PHOTOS - VIEW TOGGLE & MAP */
   .view-toggle { display: flex; justify-content: flex-end; gap: 0; margin: 0 0 1.5rem; }
@@ -163,6 +168,7 @@
     .oce-photo-collage { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
     .photo-banner { grid-template-columns: 1fr; grid-template-rows: repeat(3, 120px); }
     .album-list .album-title { font-size: 0.82rem; }
+    .album-list .album-date, .album-sort-head .album-sort-date { width: 6.2rem; font-size: 0.76rem; }
   }
 </style>
 </head>
@@ -2654,6 +2660,75 @@ function initTravelMap() {
   });
 }
 
+var photoGroups = null;
+var photoSort = { col: 'date', asc: false };
+function photoDateNum(ds) {
+  var months = {january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+  if (!ds) return 0;
+  var p = ds.trim().split(/\s+/);
+  if (p.length >= 2) return (parseInt(p[p.length-1])||0)*100 + (months[p[0].toLowerCase()]||0);
+  return 0;
+}
+function setPhotoSort(col) {
+  if (photoSort.col === col) photoSort.asc = !photoSort.asc;
+  else { photoSort.col = col; photoSort.asc = (col === 'location'); }
+  renderPhotoList();
+}
+function renderPhotoList() {
+  if (!photoGroups) return;
+  function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  var col = photoSort.col, dir = photoSort.asc ? 1 : -1;
+  Object.keys(photoGroups).forEach(function(k) {
+    photoGroups[k].sort(function(a, b) {
+      if (col === 'date') {
+        var da = photoDateNum(a.date), db = photoDateNum(b.date);
+        if (!da !== !db) return da ? -1 : 1;  // undated albums always last
+        if (da !== db) return (da - db) * dir;
+        return a.name.localeCompare(b.name);
+      }
+      var c = a.name.trim().localeCompare(b.name.trim(), undefined, { sensitivity: 'base' });
+      return c ? c * dir : photoDateNum(b.date) - photoDateNum(a.date);
+    });
+  });
+  var container = document.getElementById('photos-list-view');
+  var collapsed = {};
+  container.querySelectorAll('.photo-group-title').forEach(function(h) {
+    var ul = h.nextElementSibling;
+    if (ul && ul.style.display === 'none') collapsed[h.dataset.group || ''] = true;
+  });
+  container.innerHTML = '';
+  var arrow = function(c) { return photoSort.col === c ? (photoSort.asc ? ' &#9650;' : ' &#9660;') : ' <span class="sort-idle">&#8693;</span>'; };
+  var head = document.createElement('div');
+  head.className = 'album-sort-head';
+  head.innerHTML = '<button type="button" class="album-sort-date" onclick="setPhotoSort(\'date\')">Date' + arrow('date') + '</button>' +
+                   '<button type="button" class="album-sort-loc" onclick="setPhotoSort(\'location\')">Location' + arrow('location') + '</button>';
+  container.appendChild(head);
+  ['Travel Photos','Family Photos','Bike Trips','Project Photos','Other'].forEach(function(gn) {
+    if (!photoGroups[gn] || !photoGroups[gn].length) return;
+    var h3 = document.createElement('h3');
+    h3.className = 'photo-group-title';
+    h3.dataset.group = gn;
+    h3.onclick = function() { toggleGroup(this); };
+    h3.innerHTML = gn + ' <span class="toggle">' + (collapsed[gn] ? '&#9656;' : '&#9660;') + '</span>';
+    container.appendChild(h3);
+    var ul = document.createElement('ul');
+    ul.className = 'album-list';
+    if (collapsed[gn]) ul.style.display = 'none';
+    photoGroups[gn].forEach(function(a) {
+      var dateDisplay = a.date ? a.date.replace(/\s+/g,' ').trim() : '';
+      var li = document.createElement('li');
+      if (a.location && a.location.indexOf(',') !== -1) {
+        var coords = a.location.split(',');
+        li.setAttribute('data-lat', coords[0].trim());
+        li.setAttribute('data-lng', coords[1].trim());
+      }
+      li.innerHTML = '<a href="' + esc(a.url) + '" target="_blank"><span class="album-date">' + esc(dateDisplay) + '</span><span class="album-title">' + esc(a.name) + '</span></a>';
+      ul.appendChild(li);
+    });
+    container.appendChild(ul);
+  });
+}
+
 function toggleGroup(header) {
   var list = header.nextElementSibling;
   var toggle = header.querySelector('.toggle');
@@ -2932,33 +3007,8 @@ function refreshFromSheets(silent) {
         else if (g === 'Project Photos') groups['Project Photos'].push(album);
         else groups['Other'].push(album);
       });
-      Object.keys(groups).forEach(function(k) {
-        groups[k].sort(function(a,b) { return dateNum(b.date) - dateNum(a.date); });
-      });
-      var container = document.getElementById('photos-list-view');
-      container.innerHTML = '';
-      ['Travel Photos','Family Photos','Bike Trips','Project Photos','Other'].forEach(function(gn) {
-        if (!groups[gn].length) return;
-        var h3 = document.createElement('h3');
-        h3.className = 'photo-group-title';
-        h3.onclick = function() { toggleGroup(this); };
-        h3.innerHTML = gn + ' <span class="toggle">&#9660;</span>';
-        container.appendChild(h3);
-        var ul = document.createElement('ul');
-        ul.className = 'album-list';
-        groups[gn].forEach(function(a) {
-          var dateDisplay = a.date ? a.date.replace(/\s+/g,' ').trim() : '';
-          var li = document.createElement('li');
-          if (a.location && a.location.indexOf(',') !== -1) {
-            var coords = a.location.split(',');
-            li.setAttribute('data-lat', coords[0].trim());
-            li.setAttribute('data-lng', coords[1].trim());
-          }
-          li.innerHTML = '<a href="' + escHTML(a.url) + '" target="_blank"><span class="album-title">' + escHTML(a.name) + '</span>' + (dateDisplay ? '<span class="album-date">' + escHTML(dateDisplay) + '</span>' : '') + '</a>';
-          ul.appendChild(li);
-        });
-        container.appendChild(ul);
-      });
+      photoGroups = groups;
+      renderPhotoList();
       // Rebuild map markers from new data
       initTravelMap();
       if (travelMap) travelMap.invalidateSize();
