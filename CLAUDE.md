@@ -49,6 +49,10 @@ Photos are self-hosted (not Google Photos). Each album has:
 
 Photos are also backed up to Cloudflare R2 (bucket `dk-photos`).
 
+Albums migrated from Google Photos (Dec 2026 onward) keep all images and videos on R2 instead
+of in the repo; the repo holds only `photos/<slug>/index.html`, which uses the shared
+`photos/_shared/album.css` and `album.js`. See `tools/photos/README.md` (`migrate_album.py`).
+
 **Privacy rules for photos**: Originals carry GPS metadata — always strip EXIF from web copies. Trips are fine to publish. For anything shot at or near a home address, omit the download button or ask Dean first. Never identify people by face in alt text or captions. Never publish images of IDs, cards, passports, or prescriptions. Files in `_Rejects/` are never published.
 
 ## nginx routes
