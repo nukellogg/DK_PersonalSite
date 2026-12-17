@@ -48,6 +48,17 @@
   .pub-filters select { padding-right: 2.2rem; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.8rem center; background-size: 12px; }
   .pub-filters input { flex: 1; min-width: 250px; }
   .pub-filters select { min-width: 160px; }
+  .ms { position: relative; min-width: 160px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  .ms-btn { width: 100%; text-align: left; padding: 0.6rem 2.2rem 0.6rem 1rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; font-family: inherit; color: #111; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.8rem center / 12px; }
+  .ms.has-sel .ms-btn { border-color: #2563eb; }
+  .ms-panel { display: none; position: absolute; top: calc(100% + 4px); left: 0; z-index: 60; min-width: 100%; width: max-content; max-width: 320px; background: #fff; border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+  .ms.open .ms-panel { display: block; }
+  #pub-category .ms-panel { left: auto; right: 0; }
+  .ms-clear { display: block; width: 100%; text-align: left; padding: 0.5rem 0.9rem; border: none; border-bottom: 1px solid #e2e8f0; background: none; font-family: inherit; font-size: 0.85rem; color: #2563eb; cursor: pointer; }
+  .ms-list { max-height: 320px; overflow-y: auto; padding: 0.25rem 0; }
+  .ms-opt { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.9rem; font-size: 0.9rem; cursor: pointer; }
+  .ms-opt:hover { background: #f3f4f6; }
+  .pub-filters .ms-opt input { width: 16px; height: 16px; min-width: 0; margin: 0; padding: 0; flex: none; accent-color: #2563eb; cursor: pointer; }
   .pub-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
   .pub-table th { background: #1a2332; color: #fff; padding: 0.8rem 1rem; text-align: left; font-weight: 500; position: sticky; top: 0; }
   .pub-table td { padding: 0.8rem 1rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
@@ -165,6 +176,10 @@
     .pub-filters { flex-direction: column; }
     .pub-filters input { min-width: auto; }
     .pub-filters select { min-width: auto; }
+    .ms { min-width: auto; }
+    .ms-panel { position: static; width: 100%; max-width: none; margin-top: 4px; box-shadow: none; }
+    .ms-list { max-height: 260px; }
+    .ms-opt { padding: 0.5rem 0.9rem; }
     .pub-table { font-size: 0.78rem; }
     .pub-table th, .pub-table td { padding: 0.5rem 0.4rem; }
 
@@ -266,71 +281,81 @@
       <option value="Op-eds">Op-eds</option>
       <option value="Poems">Poems</option>
     </select>
-    <select id="pub-country" onchange="filterPubs()">
-      <option value="">All Countries</option>
-      <option>Bangladesh</option>
-      <option>Benin</option>
-      <option>Bolivia</option>
-      <option>Bosnia</option>
-      <option>Burkina Faso</option>
-      <option>Chile</option>
-      <option>Colombia</option>
-      <option>Egypt</option>
-      <option>Ethiopia</option>
-      <option>Ghana</option>
-      <option>Honduras</option>
-      <option>India</option>
-      <option>Jordan</option>
-      <option>Kenya</option>
-      <option>Malawi</option>
-      <option>Mali</option>
-      <option>Mexico</option>
-      <option>Morocco</option>
-      <option>Namibia</option>
-      <option>Nepal</option>
-      <option>Niger</option>
-      <option>Pakistan</option>
-      <option>Peru</option>
-      <option>Philippines</option>
-      <option>Rwanda</option>
-      <option>Sierra Leone</option>
-      <option>South Africa</option>
-      <option>Togo</option>
-      <option>Turkey</option>
-      <option>Uganda</option>
-      <option>United States</option>
-      <option>Yemen</option>
-      <option>Zambia</option>
-    </select>
-    <select id="pub-category" onchange="filterPubs()">
-      <option value="">All Topics</option>
-      <option>Agriculture</option>
-      <option>Artificial Intelligence</option>
-      <option>Behavioral Economics</option>
-      <option>COVID-19</option>
-      <option>Cash Transfers</option>
-      <option>Charitable Giving</option>
-      <option>Education</option>
-      <option>Entrepreneurship</option>
-      <option>Financial Education</option>
-      <option>Graduation</option>
-      <option>Halloween</option>
-      <option>Health</option>
-      <option>Household Bargaining</option>
-      <option>Household Finance</option>
-      <option>Machine Learning</option>
-      <option>Managerial Capital</option>
-      <option>Methodological</option>
-      <option>Microcredit</option>
-      <option>Microsavings</option>
-      <option>Political Economy</option>
-      <option>Religion</option>
-      <option>Risk</option>
-      <option>Smoking Cessation</option>
-      <option>Social Capital</option>
-      <option>Social Protection</option>
-      <option>Teaching</option>
-    </select>
+    <div class="ms" id="pub-country" data-all="All Countries" data-noun="countries">
+      <button type="button" class="ms-btn" aria-haspopup="true" aria-expanded="false" onclick="msToggle('pub-country')">All Countries</button>
+      <div class="ms-panel" role="group" aria-label="All Countries">
+        <button type="button" class="ms-clear" onclick="msClear('pub-country')">Clear (show all)</button>
+        <div class="ms-list">
+        <label class="ms-opt"><input type="checkbox" value="Bangladesh" onchange="msChange('pub-country')"><span>Bangladesh</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Benin" onchange="msChange('pub-country')"><span>Benin</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Bolivia" onchange="msChange('pub-country')"><span>Bolivia</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Bosnia" onchange="msChange('pub-country')"><span>Bosnia</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Burkina Faso" onchange="msChange('pub-country')"><span>Burkina Faso</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Chile" onchange="msChange('pub-country')"><span>Chile</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Colombia" onchange="msChange('pub-country')"><span>Colombia</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Egypt" onchange="msChange('pub-country')"><span>Egypt</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Ethiopia" onchange="msChange('pub-country')"><span>Ethiopia</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Ghana" onchange="msChange('pub-country')"><span>Ghana</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Honduras" onchange="msChange('pub-country')"><span>Honduras</span></label>
+        <label class="ms-opt"><input type="checkbox" value="India" onchange="msChange('pub-country')"><span>India</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Jordan" onchange="msChange('pub-country')"><span>Jordan</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Kenya" onchange="msChange('pub-country')"><span>Kenya</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Malawi" onchange="msChange('pub-country')"><span>Malawi</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Mali" onchange="msChange('pub-country')"><span>Mali</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Mexico" onchange="msChange('pub-country')"><span>Mexico</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Morocco" onchange="msChange('pub-country')"><span>Morocco</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Namibia" onchange="msChange('pub-country')"><span>Namibia</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Nepal" onchange="msChange('pub-country')"><span>Nepal</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Niger" onchange="msChange('pub-country')"><span>Niger</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Pakistan" onchange="msChange('pub-country')"><span>Pakistan</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Peru" onchange="msChange('pub-country')"><span>Peru</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Philippines" onchange="msChange('pub-country')"><span>Philippines</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Rwanda" onchange="msChange('pub-country')"><span>Rwanda</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Sierra Leone" onchange="msChange('pub-country')"><span>Sierra Leone</span></label>
+        <label class="ms-opt"><input type="checkbox" value="South Africa" onchange="msChange('pub-country')"><span>South Africa</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Togo" onchange="msChange('pub-country')"><span>Togo</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Turkey" onchange="msChange('pub-country')"><span>Turkey</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Uganda" onchange="msChange('pub-country')"><span>Uganda</span></label>
+        <label class="ms-opt"><input type="checkbox" value="United States" onchange="msChange('pub-country')"><span>United States</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Yemen" onchange="msChange('pub-country')"><span>Yemen</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Zambia" onchange="msChange('pub-country')"><span>Zambia</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="ms" id="pub-category" data-all="All Topics" data-noun="topics">
+      <button type="button" class="ms-btn" aria-haspopup="true" aria-expanded="false" onclick="msToggle('pub-category')">All Topics</button>
+      <div class="ms-panel" role="group" aria-label="All Topics">
+        <button type="button" class="ms-clear" onclick="msClear('pub-category')">Clear (show all)</button>
+        <div class="ms-list">
+        <label class="ms-opt"><input type="checkbox" value="Agriculture" onchange="msChange('pub-category')"><span>Agriculture</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Artificial Intelligence" onchange="msChange('pub-category')"><span>Artificial Intelligence</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Behavioral Economics" onchange="msChange('pub-category')"><span>Behavioral Economics</span></label>
+        <label class="ms-opt"><input type="checkbox" value="COVID-19" onchange="msChange('pub-category')"><span>COVID-19</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Cash Transfers" onchange="msChange('pub-category')"><span>Cash Transfers</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Charitable Giving" onchange="msChange('pub-category')"><span>Charitable Giving</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Education" onchange="msChange('pub-category')"><span>Education</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Entrepreneurship" onchange="msChange('pub-category')"><span>Entrepreneurship</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Financial Education" onchange="msChange('pub-category')"><span>Financial Education</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Graduation" onchange="msChange('pub-category')"><span>Graduation</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Halloween" onchange="msChange('pub-category')"><span>Halloween</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Health" onchange="msChange('pub-category')"><span>Health</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Household Bargaining" onchange="msChange('pub-category')"><span>Household Bargaining</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Household Finance" onchange="msChange('pub-category')"><span>Household Finance</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Machine Learning" onchange="msChange('pub-category')"><span>Machine Learning</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Managerial Capital" onchange="msChange('pub-category')"><span>Managerial Capital</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Methodological" onchange="msChange('pub-category')"><span>Methodological</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Microcredit" onchange="msChange('pub-category')"><span>Microcredit</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Microsavings" onchange="msChange('pub-category')"><span>Microsavings</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Political Economy" onchange="msChange('pub-category')"><span>Political Economy</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Religion" onchange="msChange('pub-category')"><span>Religion</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Risk" onchange="msChange('pub-category')"><span>Risk</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Smoking Cessation" onchange="msChange('pub-category')"><span>Smoking Cessation</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Social Capital" onchange="msChange('pub-category')"><span>Social Capital</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Social Protection" onchange="msChange('pub-category')"><span>Social Protection</span></label>
+        <label class="ms-opt"><input type="checkbox" value="Teaching" onchange="msChange('pub-category')"><span>Teaching</span></label>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div style="overflow-x: auto;">
@@ -2796,12 +2821,59 @@ function toggleGroup(header) {
   }
 }
 
+// Multi-select checkbox dropdowns (Country, Topics)
+function msSelected(id) {
+  return Array.from(document.querySelectorAll('#' + id + ' .ms-list input:checked')).map(function(i) { return i.value; });
+}
+function msLabel(id) {
+  var box = document.getElementById(id);
+  var sel = msSelected(id);
+  var btn = box.querySelector('.ms-btn');
+  if (!sel.length) btn.textContent = box.dataset.all;
+  else if (sel.length === 1) btn.textContent = sel[0];
+  else btn.textContent = sel.length + ' ' + box.dataset.noun;
+  btn.title = sel.join(', ');
+  box.classList.toggle('has-sel', sel.length > 0);
+}
+function msChange(id) { msLabel(id); filterPubs(); }
+function msClear(id) {
+  document.querySelectorAll('#' + id + ' .ms-list input').forEach(function(i) { i.checked = false; });
+  msChange(id);
+}
+function msClose(except) {
+  document.querySelectorAll('.ms.open').forEach(function(b) {
+    if (b !== except) { b.classList.remove('open'); b.querySelector('.ms-btn').setAttribute('aria-expanded', 'false'); }
+  });
+}
+function msToggle(id) {
+  var box = document.getElementById(id);
+  msClose(box);
+  var open = box.classList.toggle('open');
+  box.querySelector('.ms-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function msBuild(id, values) {
+  var keep = msSelected(id);
+  var list = document.querySelector('#' + id + ' .ms-list');
+  list.innerHTML = '';
+  values.forEach(function(v) {
+    var lab = document.createElement('label'); lab.className = 'ms-opt';
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = v;
+    cb.checked = keep.indexOf(v) !== -1;
+    cb.addEventListener('change', function() { msChange(id); });
+    var sp = document.createElement('span'); sp.textContent = v;
+    lab.appendChild(cb); lab.appendChild(sp); list.appendChild(lab);
+  });
+  msLabel(id);
+}
+document.addEventListener('click', function(e) { if (!e.target.closest('.ms')) msClose(null); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') msClose(null); });
+
 // Publications filtering
 function filterPubs() {
   const search = document.getElementById('pub-search').value.toLowerCase();
   const type = document.getElementById('pub-type').value;
-  const country = document.getElementById('pub-country').value;
-  const category = document.getElementById('pub-category').value;
+  const countries = msSelected('pub-country');
+  const categories = msSelected('pub-category');
   const rows = document.querySelectorAll('#pub-tbody tr');
   let count = 0;
 
@@ -2820,11 +2892,11 @@ function filterPubs() {
 
     const matchesType = !type || rowType === type;
 
-    const matchesCountry = !country ||
-      rowCountry.split(', ').some(c => c.trim() === country);
+    const matchesCountry = !countries.length ||
+      rowCountry.split(',').some(c => countries.includes(c.trim()));
 
-    const matchesCategory = !category ||
-      rowCategory.split(', ').some(c => c.trim() === category);
+    const matchesCategory = !categories.length ||
+      rowCategory.split(',').some(c => categories.includes(c.trim()));
 
     if (matchesSearch && matchesType && matchesCountry && matchesCategory) {
       row.style.display = '';
@@ -3013,24 +3085,8 @@ function refreshFromSheets(silent) {
         c.split(',').forEach(function(x) { x = x.trim(); if (x) countries.add(x); });
         cat.split(',').forEach(function(x) { x = x.trim(); if (x) categories.add(x); });
       });
-      var countrySelect = document.getElementById('pub-country');
-      var catSelect = document.getElementById('pub-category');
-      var countryVal = countrySelect.value;
-      var catVal = catSelect.value;
-      countrySelect.innerHTML = '<option value="">All Countries</option>';
-      Array.from(countries).sort().forEach(function(c) {
-        var opt = document.createElement('option');
-        opt.value = c; opt.textContent = c;
-        countrySelect.appendChild(opt);
-      });
-      countrySelect.value = countryVal;
-      catSelect.innerHTML = '<option value="">All Topics</option>';
-      Array.from(categories).sort().forEach(function(c) {
-        var opt = document.createElement('option');
-        opt.value = c; opt.textContent = c;
-        catSelect.appendChild(opt);
-      });
-      catSelect.value = catVal;
+      msBuild('pub-country', Array.from(countries).sort());
+      msBuild('pub-category', Array.from(categories).sort());
       sortState.col = 'date'; sortState.asc = true;
       sortPubs('date');
       filterPubs();
