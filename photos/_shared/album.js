@@ -61,4 +61,7 @@
     if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
     if (Math.abs(dx) > 50 && !(order[cur].v && e.target.tagName === 'VIDEO')) navLightbox(dx < 0 ? 1 : -1);
   });
+  // Open a photo directly from a link like /photos/<album>/#<photo-id> (used by the /photos banner).
+  var h = decodeURIComponent((location.hash || '').slice(1));
+  if (h) { for (var n = 0; n < order.length; n++) { if (order[n].id === h) { open(n); break; } } }
 })();
