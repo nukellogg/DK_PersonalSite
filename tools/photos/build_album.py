@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build web display copies and an album manifest from a curated Dropbox album folder.
 
-Input: a local copy of Dropbox/Photos/Trips/<album>/ laid out the way the review
+Input: a local copy of Dropbox/Photos/<category>/<album>/ laid out the way the review
 platform leaves it:
 
     <src>/Best/...           Dean's best

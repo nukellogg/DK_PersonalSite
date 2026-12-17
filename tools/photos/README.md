@@ -2,7 +2,7 @@
 
 Albums live at `/gallery/<slug>` (served by `gallery/index.html`, which reads
 `data/albums/<slug>.json`). Web copies live in Cloudflare R2; originals stay in
-Dropbox (`Photos/Trips/<album>/`).
+Dropbox (`Photos/<category>/<album>/`, where category is Travel, Family Photos, Bike Trips, Project Photos, Other or Non-Public).
 
 1. Download the curated album folder from Dropbox (Best/, keeps, extra sections, tags.csv).
 2. `python3 tools/photos/build_album.py --src <folder> --out <scratch> --config tools/photos/album.<name>.json`
