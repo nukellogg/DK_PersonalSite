@@ -6,8 +6,10 @@
 <title>Dean Karlan</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%2300c9b7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='url(%23g)'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Century Gothic,Futura,Avenir,sans-serif' font-size='30' font-weight='bold' fill='white'%3EDK%3C/text%3E%3C/svg%3E">
 <script>document.write('<style id="page-cloak">.page-section{display:none!important}</style>');</script>
+<link rel="preconnect" href="https://tiles.stadiamaps.com" crossorigin>
+<link rel="preconnect" href="https://pub-6f977a1c59704c2fa286ba53f360fd93.r2.dev" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Georgia', serif; color: #2c3e50; background: #f8f9fa; }
@@ -2596,16 +2598,47 @@ window.addEventListener('popstate', function(e) {
 // Load correct page from URL on initial load
 // URL routing moved to DOMContentLoaded below
 
+// Banner photos rotate from the Favorite Travel Photos album on R2 (tools/photos/albums/favorite-travel-photos.json).
+var BANNER_MEDIA = 'https://pub-6f977a1c59704c2fa286ba53f360fd93.r2.dev/favorite-travel-photos/';
 var bannerPhotoPool = [
-  '/images/banner/IMG_0234.jpg','/images/banner/IMG_0510.JPG','/images/banner/IMG_0714.JPG',
-  '/images/banner/IMG_0917.JPG','/images/banner/IMG_0968.JPG','/images/banner/IMG_0975.JPG',
-  '/images/banner/IMG_1037.JPG','/images/banner/IMG_1071.JPG','/images/banner/IMG_1081.JPG',
-  '/images/banner/IMG_1161.JPG','/images/banner/IMG_1225.JPG','/images/banner/IMG_1306.JPG',
-  '/images/banner/dsc00023.jpg','/images/banner/dsc00028.jpg','/images/banner/dsc00030.jpg',
-  '/images/banner/dsc00034.jpg','/images/banner/dsc00039.jpg','/images/banner/dsc00048(1).jpg',
-  '/images/banner/dsc00048.jpg','/images/banner/dsc00065.jpg','/images/banner/img_0289.jpg',
-  '/images/banner/img_1164.jpg','/images/banner/img_1188.jpg','/images/banner/img_1208.jpg'
+  'dsc00034',
+  'dsc00039',
+  'dsc00048',
+  'dsc00065',
+  'dsc00048-2',
+  'dsc00023',
+  'dsc00028',
+  'dsc00030',
+  'img-0289',
+  'img-1071',
+  'img-1081',
+  'img-1164',
+  'img-1188',
+  'img-1208',
+  'img-0510',
+  'img-0714',
+  'img-0968',
+  'img-0975',
+  'img-1037',
+  'img-1161',
+  'img-1225',
+  'img-1306',
+  'img-0234'
 ];
+
+// Warm the browser cache for the Photos page (map tiles at the starting zoom, banner photos)
+// as soon as someone points at or taps the Photos menu item, so the page appears faster.
+var photosWarmed = false;
+function warmPhotosPage() {
+  if (photosWarmed) return;
+  photosWarmed = true;
+  var key = '1b94e7da-3ef1-4157-9609-3635c1094194';
+  var r = (window.devicePixelRatio || 1) > 1 ? '@2x' : '';
+  for (var x = 0; x < 4; x++) for (var y = 0; y < 4; y++) {
+    new Image().src = 'https://tiles.stadiamaps.com/tiles/stamen_watercolor/2/' + x + '/' + y + '.jpg?api_key=' + key;
+    new Image().src = 'https://tiles.stadiamaps.com/tiles/stamen_terrain_labels/2/' + x + '/' + y + r + '.png?api_key=' + key;
+  }
+}
 
 function initPhotoBanner() {
   var pool = bannerPhotoPool.slice();
@@ -2615,7 +2648,11 @@ function initPhotoBanner() {
   }
   for (var k = 0; k < 3; k++) {
     var img = document.getElementById('banner-' + k);
-    if (img) img.src = pool[k];
+    if (img) {
+      img.srcset = BANNER_MEDIA + 't/' + pool[k] + '.jpg 480w, ' + BANNER_MEDIA + 'w/' + pool[k] + '.jpg 2000w';
+      img.sizes = '(max-width: 768px) 100vw, 360px';
+      img.src = BANNER_MEDIA + 't/' + pool[k] + '.jpg';
+    }
   }
 }
 
@@ -2799,6 +2836,9 @@ function filterPubs() {
 
 // Run filter on page load so only Academic shows by default
 document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('a[href="/photos"]').forEach(function(a) {
+    ['pointerenter', 'touchstart', 'focus'].forEach(function(ev) { a.addEventListener(ev, warmPhotosPage, { passive: true, once: true }); });
+  });
   // Route to correct page from URL
   var path = window.location.pathname.replace(/\/+$/, '') || '/';
   var pages = { '/': 'home', '/publications': 'publications', '/books': 'books', '/usaid': 'oce', '/photos': 'photos', '/poems': 'publications' };
