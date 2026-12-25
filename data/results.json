@@ -4,59 +4,7 @@
   },
   "source": "football-data.org",
   "teams": {
-    "Egypt": {
-      "reached_depth": 2,
-      "eliminated": true
-    },
-    "Switzerland": {
-      "reached_depth": 3,
-      "eliminated": true
-    },
-    "Netherlands": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "Ghana": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "Panama": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "Germany": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "Norway": {
-      "reached_depth": 3,
-      "eliminated": true
-    },
-    "Sweden": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "New Zealand": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "Morocco": {
-      "reached_depth": 3,
-      "eliminated": true
-    },
-    "Uzbekistan": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "Algeria": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "Haiti": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "Bosnia-Herzegovina": {
+    "Austria": {
       "reached_depth": 1,
       "eliminated": true
     },
@@ -64,99 +12,31 @@
       "reached_depth": 3,
       "eliminated": true
     },
+    "Bosnia-Herzegovina": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
     "Argentina": {
       "reached_depth": 5,
-      "eliminated": true
-    },
-    "Senegal": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "Austria": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "Spain": {
-      "reached_depth": 6,
-      "eliminated": false
-    },
-    "Ecuador": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "Saudi Arabia": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "Cape Verde Islands": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "Turkiye": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "Jordan": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "DR Congo": {
-      "reached_depth": 1,
-      "eliminated": true
-    },
-    "Iran": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "France": {
-      "reached_depth": 4,
-      "eliminated": true
-    },
-    "Canada": {
-      "reached_depth": 2,
-      "eliminated": true
-    },
-    "Paraguay": {
-      "reached_depth": 2,
-      "eliminated": true
-    },
-    "South Korea": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "Tunisia": {
-      "reached_depth": 0,
       "eliminated": true
     },
     "Scotland": {
       "reached_depth": 0,
       "eliminated": true
     },
-    "Colombia": {
-      "reached_depth": 2,
-      "eliminated": true
-    },
-    "Mexico": {
-      "reached_depth": 2,
-      "eliminated": true
-    },
-    "Ivory Coast": {
-      "reached_depth": 1,
+    "Switzerland": {
+      "reached_depth": 3,
       "eliminated": true
     },
     "Qatar": {
       "reached_depth": 0,
       "eliminated": true
     },
-    "Curacao": {
-      "reached_depth": 0,
-      "eliminated": true
-    },
-    "Croatia": {
+    "Ecuador": {
       "reached_depth": 1,
       "eliminated": true
     },
-    "Iraq": {
+    "Curacao": {
       "reached_depth": 0,
       "eliminated": true
     },
@@ -164,19 +44,99 @@
       "reached_depth": 1,
       "eliminated": true
     },
-    "Brazil": {
+    "Croatia": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
+    "Spain": {
+      "reached_depth": 6,
+      "eliminated": false
+    },
+    "Netherlands": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
+    "Iraq": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "South Korea": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "Germany": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
+    "France": {
+      "reached_depth": 4,
+      "eliminated": true
+    },
+    "Algeria": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
+    "Ghana": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
+    "Mexico": {
       "reached_depth": 2,
       "eliminated": true
     },
-    "Czechia": {
+    "New Zealand": {
       "reached_depth": 0,
+      "eliminated": true
+    },
+    "Japan": {
+      "reached_depth": 1,
       "eliminated": true
     },
     "Australia": {
       "reached_depth": 1,
       "eliminated": true
     },
-    "Uruguay": {
+    "Czechia": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "DR Congo": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
+    "Saudi Arabia": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "Uzbekistan": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "Iran": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "Morocco": {
+      "reached_depth": 3,
+      "eliminated": true
+    },
+    "Ivory Coast": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
+    "Colombia": {
+      "reached_depth": 2,
+      "eliminated": true
+    },
+    "Cape Verde Islands": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
+    "Paraguay": {
+      "reached_depth": 2,
+      "eliminated": true
+    },
+    "Panama": {
       "reached_depth": 0,
       "eliminated": true
     },
@@ -184,16 +144,56 @@
       "reached_depth": 2,
       "eliminated": true
     },
-    "United States": {
+    "Jordan": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "Canada": {
       "reached_depth": 2,
+      "eliminated": true
+    },
+    "Senegal": {
+      "reached_depth": 1,
+      "eliminated": true
+    },
+    "Tunisia": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "Haiti": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "Turkiye": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "Brazil": {
+      "reached_depth": 2,
+      "eliminated": true
+    },
+    "Norway": {
+      "reached_depth": 3,
       "eliminated": true
     },
     "England": {
       "reached_depth": 4,
       "eliminated": true
     },
-    "Japan": {
+    "Sweden": {
       "reached_depth": 1,
+      "eliminated": true
+    },
+    "Uruguay": {
+      "reached_depth": 0,
+      "eliminated": true
+    },
+    "United States": {
+      "reached_depth": 2,
+      "eliminated": true
+    },
+    "Egypt": {
+      "reached_depth": 2,
       "eliminated": true
     }
   }
