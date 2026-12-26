@@ -130,7 +130,9 @@ def gather(src):
 def save_jpeg(im, path, long_edge, q=78):
     c = im.copy()
     c.thumbnail((long_edge, long_edge), Image.LANCZOS)
-    c.save(path, "JPEG", quality=q, optimize=True, progressive=True)
+    # Keep the colour profile (iPhone photos are Display P3); no exif= means no GPS or camera data.
+    c.save(path, "JPEG", quality=q, optimize=True, progressive=True,
+           icc_profile=im.info.get("icc_profile"))
 
 
 def strip_gps_original(src, dst_base, im):
@@ -148,7 +150,8 @@ def strip_gps_original(src, dst_base, im):
         except Exception:
             pass
     dst = dst_base + ".jpg"
-    ImageOps.exif_transpose(im).convert("RGB").save(dst, "JPEG", quality=92)
+    ImageOps.exif_transpose(im).convert("RGB").save(dst, "JPEG", quality=92,
+                                                    icc_profile=im.info.get("icc_profile"))
     return "jpg"
 
 
@@ -184,7 +187,7 @@ def phash(im):
 
 def pick_highlights(items, k):
     imgs = [i for i in items if not i.get("v")]
-    if not imgs:
+    if not imgs or k <= 0:
         return
     # about one highlight per four photos, at most k (default 8), at least 1
     k = max(1, min(k, round(len(imgs) / 4)))
@@ -215,6 +218,7 @@ def build(a):
         os.makedirs(os.path.join(work, d), exist_ok=True)
     files = gather(a.src)
     items, used = [], set()
+    best = {b.strip() for b in a.best.split(",") if b.strip()}
     for f in files:
         ext = os.path.splitext(f)[1].lower()
         stem = slugify(os.path.splitext(os.path.basename(f))[0])[:60]
@@ -246,6 +250,8 @@ def build(a):
         except Exception as e:
             print(f"  SKIP {f}: {e}", file=sys.stderr)
             continue
+        if os.path.basename(f) in best:
+            it["best"] = 1
         items.append(it)
     items.sort(key=lambda i: (i["_t"], i["id"]))
     pick_highlights(items, a.highlights)
@@ -261,7 +267,7 @@ def build(a):
 def write_page(album):
     tpl = open(os.path.join(HERE, "album_template.html")).read()
     data = {k: album[k] for k in ("title", "media", "download")}
-    data["items"] = [{k: v for k, v in i.items() if k != "t"} for i in album["items"]]
+    data["items"] = [{k: v for k, v in i.items() if k not in ("t", "best")} for i in album["items"]]
     meta = "".join(f"<span>{html.escape(x)}</span>" for x in (album["date"], album["place"]) if x)
     page = (tpl.replace("{{TITLE}}", html.escape(album["title"]))
                .replace("{{META}}", meta)
@@ -318,7 +324,11 @@ def main():
     ap.add_argument("--place", default="")
     ap.add_argument("--source", default="", help="where the originals came from, for the record")
     ap.add_argument("--no-download", action="store_true")
-    ap.add_argument("--highlights", type=int, default=8)
+    ap.add_argument("--highlights", type=int, default=8,
+                    help="most highlights to pick automatically; 0 = none, just photos in the order taken")
+    ap.add_argument("--best", default="",
+                    help="comma-separated file names marked Best in the photo review; recorded in the "
+                         "manifest only (not shown on the page)")
     ap.add_argument("--work", default="/tmp/albums")
     ap.add_argument("--upload", action="store_true")
     a = ap.parse_args()
