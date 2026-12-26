@@ -12,6 +12,10 @@ on:
   # Allow mannually trigger
   workflow_dispatch:
 
+concurrency:
+  group: deploy-www-deankarlan-com
+  cancel-in-progress: false
+  
 permissions:
   id-token: write
   contents: read      
