@@ -3099,7 +3099,7 @@ function refreshFromSheets(silent) {
     });
 
   // Refresh photos
-  fetch('/data/photos.json')
+  fetch('/data/photos.json', { cache: 'no-cache' })  // ask the server each time, so new albums show at once
     .then(function(r) { return r.json(); })
     .then(function(rows) { return normRows(rows, true); })
     .then(function(rows) {
