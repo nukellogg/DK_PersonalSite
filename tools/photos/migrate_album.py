@@ -43,7 +43,7 @@ from build_album import build_video  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 MEDIA_BASE = "https://pub-6f977a1c59704c2fa286ba53f360fd93.r2.dev"
-IMG_EXT = {".jpg", ".jpeg", ".png", ".heic", ".gif", ".webp", ".tif", ".tiff", ".bmp"}
+IMG_EXT = {".jpg", ".jpeg", ".png", ".heic", ".gif", ".webp", ".tif", ".tiff", ".bmp", ".dng"}
 VID_EXT = {".mov", ".mp4", ".m4v", ".avi", ".3gp", ".mpg", ".mts", ".wmv"}
 WEB_LONG, THUMB_LONG = 2000, 480
 
@@ -67,6 +67,17 @@ def takeout_meta(path):
             except Exception:
                 pass
     return {}
+
+
+def open_image(path):
+    """Image.open, except that an iPhone ProRAW file (.dng) opens as the full-size
+    JPEG the camera stored inside it."""
+    if os.path.splitext(path)[1].lower() != ".dng":
+        return Image.open(path)
+    import io
+    import rawpy
+    with rawpy.imread(path) as r:
+        return Image.open(io.BytesIO(bytes(r.extract_thumb().data)))
 
 
 def capture_time(path, im=None):
@@ -238,8 +249,9 @@ def build(a):
                     if o:
                         it["o"] = o
             else:
-                with Image.open(f) as raw:
-                    when = capture_time(f, raw)
+                with open_image(f) as raw:
+                    # the JPEG inside a .dng has no date; the .dng itself does
+                    when = capture_time(f, Image.open(f) if ext == ".dng" else raw)
                     im = ImageOps.exif_transpose(raw).convert("RGB")
                     save_jpeg(im, os.path.join(work, "w", iid + ".jpg"), WEB_LONG)
                     save_jpeg(im, os.path.join(work, "t", iid + ".jpg"), THUMB_LONG, 75)

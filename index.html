@@ -124,7 +124,7 @@
   .album-list { list-style: none; margin: 0 0 1rem; padding: 0; }
   .album-list li { border-bottom: 1px solid #f1f5f9; }
   .album-list li:last-child { border-bottom: none; }
-  .album-list a { display: flex; align-items: center; gap: 0.8rem; padding: 0.5rem 0.3rem; text-decoration: none; color: inherit; transition: background 0.15s; border-radius: 4px; }
+  .album-list a, .album-nolink { display: flex; align-items: center; gap: 0.8rem; padding: 0.5rem 0.3rem; text-decoration: none; color: inherit; transition: background 0.15s; border-radius: 4px; }
   .album-list a:hover { background: #f8fafc; }
   .album-list .album-title { font-size: 0.88rem; color: #334155; font-weight: 500; flex: 1; min-width: 0; }
   .album-list .album-date { font-size: 0.82rem; color: #64748b; width: 8.5rem; flex-shrink: 0; }
@@ -2802,7 +2802,8 @@ function renderPhotoList() {
         li.setAttribute('data-lat', coords[0].trim());
         li.setAttribute('data-lng', coords[1].trim());
       }
-      li.innerHTML = '<a href="' + esc(a.url) + '"><span class="album-date">' + esc(dateDisplay) + '</span><span class="album-title">' + esc(a.name) + '</span></a>';
+      // An album listed in the sheet before it has a page (no URL yet) shows as plain text, not a dead link.
+      li.innerHTML = (a.url ? '<a href="' + esc(a.url) + '">' : '<span class="album-nolink">') + '<span class="album-date">' + esc(dateDisplay) + '</span><span class="album-title">' + esc(a.name) + '</span>' + (a.url ? '</a>' : '</span>');
       ul.appendChild(li);
     });
     container.appendChild(ul);
