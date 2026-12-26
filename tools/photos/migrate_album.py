@@ -251,10 +251,11 @@ def build(a):
             print(f"  SKIP {f}: {e}", file=sys.stderr)
             continue
         if os.path.basename(f) in best:
-            it["best"] = 1
+            it["hl"] = 1
         items.append(it)
     items.sort(key=lambda i: (i["_t"], i["id"]))
-    pick_highlights(items, a.highlights)
+    if not best:
+        pick_highlights(items, a.highlights)
     album = {"slug": a.slug, "title": a.title, "date": a.date, "place": a.place or "",
              "media": f"{MEDIA_BASE}/{a.slug}/", "download": not a.no_download,
              "source": a.source or "", "items": [
@@ -267,7 +268,7 @@ def build(a):
 def write_page(album):
     tpl = open(os.path.join(HERE, "album_template.html")).read()
     data = {k: album[k] for k in ("title", "media", "download")}
-    data["items"] = [{k: v for k, v in i.items() if k not in ("t", "best")} for i in album["items"]]
+    data["items"] = [{k: v for k, v in i.items() if k != "t"} for i in album["items"]]
     meta = "".join(f"<span>{html.escape(x)}</span>" for x in (album["date"], album["place"]) if x)
     page = (tpl.replace("{{TITLE}}", html.escape(album["title"]))
                .replace("{{META}}", meta)
@@ -327,8 +328,8 @@ def main():
     ap.add_argument("--highlights", type=int, default=8,
                     help="most highlights to pick automatically; 0 = none, just photos in the order taken")
     ap.add_argument("--best", default="",
-                    help="comma-separated file names marked Best in the photo review; recorded in the "
-                         "manifest only (not shown on the page)")
+                    help="comma-separated file names marked Best in the photo review; exactly these become "
+                         "the Highlights strip (nothing is picked automatically)")
     ap.add_argument("--work", default="/tmp/albums")
     ap.add_argument("--upload", action="store_true")
     a = ap.parse_args()

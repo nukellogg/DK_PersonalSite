@@ -28,9 +28,9 @@ folder) into a site album in one step:
   shared `photos/_shared/album.css` and `album.js`) and the manifest in `tools/photos/albums/`.
 - Highlights (about 8) are picked automatically: sharp, well exposed, colourful photos spread
   across the album's timeline, skipping near-duplicates. Edit `hl` in the page data to change.
-- `--highlights 0` leaves the Highlights strip off, so the page is only the photos in the order
-  taken (used for albums chosen in the Photo review page, from Dec 2026). `--best "a.jpg,b.jpg"`
-  records which ones were marked Best in the manifest; it does not change the page.
+- For albums chosen in the Photo review page (from Dec 2026), pass `--highlights 0 --best "a.jpg,b.jpg"`:
+  exactly the photos marked Best become the Highlights strip, and All Photos below shows every
+  photo in the order taken. With no Best photos, the page has no strip.
 - `--no-download` hides the download button (use for anything shot at or near home).
 - After the page is live, set the album's URL in the Sheet's Photos tab to
   `https://www.deankarlan.com/photos/<slug>/`.
