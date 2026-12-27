@@ -35,7 +35,8 @@ function pushToWebsite() {
 
   var mainSS = SpreadsheetApp.getActiveSpreadsheet();
   var pubRows = stripHeader(mainSS.getSheetByName('Publications').getDataRange().getValues());
-  var photoRows = stripHeader(mainSS.getSheetByName('Photos').getDataRange().getValues());
+  // Only the five columns the site uses (Album, Date, URL, Group, Location). Hosting status stays private.
+  var photoRows = stripHeader(mainSS.getSheetByName('Photos').getDataRange().getValues()).map(function(r) { return r.slice(0, 5); });
 
   var usaidSS = SpreadsheetApp.openById(USAID_SHEET_ID);
   var docsRows = stripHeader(usaidSS.getSheetByName('Documents-Media').getDataRange().getValues());
