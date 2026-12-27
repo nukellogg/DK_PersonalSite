@@ -106,48 +106,68 @@
   .oce-alumni-list li a:hover { text-decoration: underline; }
   .oce-alumni-list li .alumni-role { color: #64748b; }
 
-  /* PHOTOS - BANNER COLLAGE */
-  .photo-banner { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: 170px; gap: 4px; border-radius: 8px; overflow: hidden; margin-bottom: 2rem; }
-  .photo-banner a { display: block; min-height: 0; }
-  .photo-banner img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s; display: block; }
-  .photo-banner a:hover img { opacity: 0.88; }
-  #travel-map { height: 420px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.12); margin-bottom: 2rem; position: relative; z-index: 0; }
+  /* PHOTOS: favorites and small map on top, album tabs on the left, favorites down the right */
+  .photos-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "top map" "list favs"; grid-template-rows: auto 1fr; gap: 1.8rem 12px; }
+  .photos-layout.map-open { grid-template-areas: "top top" "map map" "list favs"; grid-template-rows: auto auto 1fr; row-gap: 12px; }
+  .photo-top, .photo-side { display: grid; gap: 4px; border-radius: 8px; overflow: hidden; }
+  .photo-top { grid-area: top; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 155px; }
+  .map-open .photo-top { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .photo-side { grid-area: favs; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(120px, 1fr); }
+  .photo-side.one { grid-template-columns: minmax(0, 1fr); }
+  .photo-top a, .photo-side a { display: block; position: relative; min-height: 0; background: #e2e8f0; }
+  .photo-top img, .photo-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s; display: block; }
+  .photo-top a:hover img, .photo-side a:hover img { opacity: 0.88; }
+  .photo-map { grid-area: map; min-width: 0; }
+  #travel-map { height: 155px; border-radius: 8px; background: #7fcbd6; position: relative; z-index: 0; cursor: pointer; }
+  .map-open #travel-map { height: 420px; cursor: grab; }
+  .photos-layout:not(.map-open) #travel-map .leaflet-marker-icon { pointer-events: none; }
+  .photos-layout:not(.map-open) #travel-map .leaflet-tile { width: 65px !important; height: 65px !important; mix-blend-mode: normal !important; }  /* 1px overlap hides seams between scaled tiles */
+  .photo-map-foot { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: -1.2rem; }
+  .map-open .photo-map-foot { margin-bottom: 0; }
+  .photo-map-credit, .photo-map-credit a { font-family: system-ui, sans-serif; font-size: 0.68rem; color: #64748b; text-decoration: none; }
+  .photo-map-credit a:hover { text-decoration: underline; }
+  .photo-map-toggle { width: 44px; height: 28px; padding: 0; border: none; background: none; color: #1e40af; cursor: pointer; display: flex; align-items: center; justify-content: flex-end; }
+  .photo-map-toggle:hover { color: #3b82f6; }
   .album-dot { width: 10px; height: 10px; background: #1e40af; border: 2px solid white; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.35); cursor: pointer; transition: transform 0.15s; }
   .album-dot:hover { background: #2563eb; transform: scale(1.6); }
+  .photos-layout:not(.map-open) .album-dot { width: 5px; height: 5px; margin: 4px; border: none; box-shadow: none; }
   .album-tooltip { font-family: system-ui, sans-serif; font-size: 0.82rem; padding: 4px 8px; border-radius: 6px; }
 
-  /* PHOTOS - LIST LAYOUT */
-  .photo-group-title { font-size: 1.1rem; color: #1e40af; margin: 2rem 0 0.8rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; cursor: pointer; }
-  .photo-group-title:first-of-type { margin-top: 0.5rem; }
-  .photo-group-title:hover { color: #1e3a8a; }
-  .photo-group-title .toggle { font-size: 0.75rem; color: #94a3b8; margin-left: 0.5rem; }
-  .album-list { list-style: none; margin: 0 0 1rem; padding: 0; }
+  /* PHOTOS - TABS & LIST */
+  #photos-list-view { grid-area: list; min-width: 0; align-self: start; padding-right: 16px; }
+  .album-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.6rem; }
+  .album-tabs button { min-height: 46px; padding: 0 0.65rem; margin-bottom: -2px; border: none; border-bottom: 3px solid transparent; background: none; color: #475569; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .album-tabs button span { font-size: 0.82rem; font-weight: 400; color: #64748b; }
+  .album-tabs button:hover { color: #1e40af; }
+  .album-tabs button.active { color: #1e40af; border-bottom-color: #1e40af; }
+  .album-list { list-style: none; margin: 0; padding: 0; }
   .album-list li { border-bottom: 1px solid #f1f5f9; }
-  .album-list li:last-child { border-bottom: none; }
-  .album-list a, .album-nolink { display: flex; align-items: center; gap: 0.8rem; padding: 0.5rem 0.3rem; text-decoration: none; color: inherit; transition: background 0.15s; border-radius: 4px; }
-  .album-list a:hover { background: #f8fafc; }
-  .album-list .album-title { font-size: 0.88rem; color: #334155; font-weight: 500; flex: 1; min-width: 0; }
-  .album-list .album-date { font-size: 0.82rem; color: #64748b; width: 8.5rem; flex-shrink: 0; }
-  .album-list .album-sort-head, .album-sort-head { display: flex; gap: 0.8rem; padding: 0.4rem 0.3rem; border-bottom: 2px solid #e2e8f0; }
-  .album-sort-head button { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: #3b82f6; text-align: left; }
-  .album-sort-head button:hover { color: #1e3a8a; }
-  .album-sort-head .album-sort-date { width: 8.5rem; flex-shrink: 0; }
-  .album-sort-head .sort-idle { color: #cbd5e1; }
+  .album-list a, .album-nolink { display: flex; align-items: baseline; gap: 0.8rem; padding: 0.5rem 0.3rem; text-decoration: none; color: inherit; transition: background 0.15s; border-radius: 4px; }
+  .album-list a:hover { background: #f1f5f9; }
+  .album-list a:hover .album-title { color: #1e40af; }
+  .album-list .album-title { font-size: 0.92rem; color: #334155; flex: 1; min-width: 0; }
+  .album-list .album-date { font-size: 0.85rem; color: #64748b; width: 8rem; flex-shrink: 0; }
+  .album-sort-head { display: flex; gap: 0.8rem; padding: 0.4rem 0.3rem; border-bottom: 1px solid #e2e8f0; }
+  .album-sort-head button { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.85rem; font-weight: 700; color: #475569; text-align: left; }
+  .album-sort-head button.active, .album-sort-head button:hover { color: #1e40af; }
+  .album-sort-head .album-sort-date { width: 8rem; flex-shrink: 0; }
+  .album-more { min-height: 40px; margin-top: 0.7rem; padding: 0 1rem; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; color: #1e40af; font: inherit; font-size: 0.92rem; cursor: pointer; }
+  .album-more:hover { background: #f1f5f9; }
+  .album-status { color: #64748b; font-size: 0.92rem; padding: 0.5rem 0.3rem; }
 
-  /* PHOTOS - VIEW TOGGLE & MAP */
-  .view-toggle { display: flex; justify-content: flex-end; gap: 0; margin: 0 0 1.5rem; }
-  .view-toggle button { padding: 0.4rem 1.2rem; border: 1px solid #cbd5e1; background: #fff; color: #64748b; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
-  .view-toggle button:first-child { border-radius: 6px 0 0 6px; }
-  .view-toggle button:last-child { border-radius: 0 6px 6px 0; border-left: none; }
-  .view-toggle button.active { background: #1e40af; color: #fff; border-color: #1e40af; }
-  .photo-map-wrapper { position: relative; width: 100%; max-width: 900px; margin: 0 auto 2rem; }
-  .photo-map-bg { width: 100%; height: auto; display: block; border-radius: 8px; background: #e8ecf1; }
-  .map-pin { position: absolute; width: 12px; height: 12px; background: #dc2626; border: 2px solid #fff; border-radius: 50%; cursor: pointer; transform: translate(-50%, -50%); transition: all 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.3); z-index: 2; }
-  .map-pin:hover { width: 16px; height: 16px; background: #f59e0b; z-index: 3; }
-  .map-tooltip { position: absolute; background: #1e293b; color: #fff; padding: 0.5rem 0.8rem; border-radius: 6px; font-size: 0.78rem; pointer-events: none; z-index: 100; display: none; max-width: 280px; line-height: 1.4; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-  .map-tooltip .tt-item { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .map-tooltip .tt-item + .tt-item { margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,0.15); }
-  .map-tooltip .tt-date { color: #94a3b8; font-size: 0.72rem; }
+  @media (max-width: 960px) {
+    .photos-layout, .photos-layout.map-open { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "map" "list" "favs"; grid-template-rows: auto; row-gap: 12px; }
+    .photo-map-foot { margin-bottom: 0; }
+    #photos-list-view { padding-right: 0; padding-bottom: 1rem; }
+    .photo-side { grid-auto-rows: 170px; }
+  }
+  @media (max-width: 768px) {
+    .photo-top { height: 90px; }
+    .map-open .photo-top { grid-template-columns: repeat(3, minmax(0, 1fr)); height: 200px; }
+    .album-tabs button { font-size: 0.98rem; padding: 0 0.55rem; min-height: 44px; }
+    .album-list a, .album-nolink { padding: 0.65rem 0.3rem; }
+    .album-list .album-date, .album-sort-head .album-sort-date { width: 6.6rem; }
+  }
 
   .placeholder-msg { text-align: center; padding: 4rem 2rem; color: #94a3b8; }
   .placeholder-msg h2 { font-size: 1.3rem; margin-bottom: 0.5rem; color: #64748b; }
@@ -188,9 +208,6 @@
     .book-cover { width: 120px; height: 170px; }
 
     .oce-photo-collage { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-    .photo-banner { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 110px); }
-    .album-list .album-title { font-size: 0.82rem; }
-    .album-list .album-date, .album-sort-head .album-sort-date { width: 6.2rem; font-size: 0.76rem; }
   }
   .nl-short { display: none; }
   @media (max-width: 768px) {
@@ -1985,600 +2002,18 @@ Summary of key results there.</td>
 
 <!-- PHOTOS -->
 <div id="photos" class="page-section">
-  <!-- BANNER COLLAGE -->
-  <div class="photo-banner">
-    <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-0" alt="Favorite travel photo"></a>
-    <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-1" alt="Favorite travel photo"></a>
-    <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-2" alt="Favorite travel photo"></a>
-    <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-3" alt="Favorite travel photo"></a>
-    <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-4" alt="Favorite travel photo"></a>
-    <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-5" alt="Favorite travel photo"></a>
-  </div>
-
-  <!-- TRAVEL MAP -->
-  <div id="travel-map"></div>
-
-  <!-- LIST VIEW -->
-  <div id="photos-list-view">
-
-  <!-- TRAVEL PHOTOS -->
-  <h3 class="photo-group-title" onclick="toggleGroup(this)">Travel <span class="toggle">&#9660;</span></h3>
-  <ul class="album-list">
-    <li data-lat="68.0" data-lng="24.0"><a href="https://photos.app.goo.gl/Q3hUtte2JSwQpn4h7">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Lapland, Finland for 25th Anniversary</span>
-      <span class="album-date">2020 January</span>
-    </a></li>
-    <li data-lat="-17.92" data-lng="25.86"><a href="https://photos.app.goo.gl/gYtZMEKHbv3pAcwF7">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">Zambia- Zimbabwe- Botswana</span>
-      <span class="album-date">2018 August</span>
-    </a></li>
-    <li data-lat="-6.0" data-lng="147.0"><a href="https://photos.app.goo.gl/cg12GZeEqRzT7ET87">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Papua New Guinea</span>
-      <span class="album-date">2018 July</span>
-    </a></li>
-    <li data-lat="16.87" data-lng="96.2"><a href="https://photos.google.com/share/AF1QipMLA5kI7siPQA6VEXMutwqitM6EUp0X3VB-VwdO4O6wJKYq6RlmqbDTJag6qCrl3w?key=b0ZLMFJxdERJemh4OUZuX2NITGZrLVFpN2hyZldR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Myanmar</span>
-      <span class="album-date">2018 July</span>
-    </a></li>
-    <li data-lat="55.75" data-lng="37.62"><a href="https://photos.google.com/share/AF1QipOjnXgPv_tLQ0eK1Bz4YbCgCW7pQw5Lp79IWdBaPRpWBXFFqb76DI9kx1M9d7yz2Q?key=WllUazhYbHVnUnlYLTJ3bHV0UEE2R1BUR1pZNTBB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div>
-      <span class="album-title">Russia World Cup</span>
-      <span class="album-date">2018 June</span>
-    </a></li>
-    <li data-lat="41.33" data-lng="19.82"><a href="https://photos.google.com/share/AF1QipMgzimv9tb27Dpxy30rDMpPMSk-mA3m2oxxu8Fp9BKy4I77oUi3dFVZOc-VJMH2rg?key=NnZYVTJoX2VmeXV5M29vbXNybkUyV1hmZnRYbVRR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
-      <span class="album-title">Albania</span>
-      <span class="album-date">2018 March</span>
-    </a></li>
-    <li data-lat="37.57" data-lng="127.0"><a href="https://photos.google.com/share/AF1QipMAQlL8VMZ682kWuuRIEZr63Llx0BifrugZpu3OxQgffIkfz-b3OERXLeh1bcSXqQ?key=REJkdmllS1NfNW11Q1JVQm5yZV95akR4VXRxVk1R">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
-      <span class="album-title">South Korea</span>
-      <span class="album-date">2017 June</span>
-    </a></li>
-    <li data-lat="-4.68" data-lng="55.49"><a href="https://photos.google.com/share/AF1QipNFOx7syjiR5LKSAkNRfZSBjvIPRziJtCY6JuHmdKyqU_hTw4PZ-8s7yu6E8Gxr9A?key=YnJUN3ZxSU5vXzVTanpLb1NEaGl1WmNMYUo5Wnd3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #e0c3fc, #8ec5fc);"></div>
-      <span class="album-title">Seychelles</span>
-      <span class="album-date">2017 March</span>
-    </a></li>
-    <li data-lat="-0.18" data-lng="-78.47"><a href="https://photos.google.com/share/AF1QipNESxyYisGbYIKqLNX9PO8NbrlAkXxM7N39WbzbOdPPvfGvfuCUxQQzWUrvQi7F8w?key=Z3lzZkFTbXJVd21VTkFKZ1AtWkRzbTJNaDNxU2lB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f5576c, #ff6e7f);"></div>
-      <span class="album-title">Ecuador</span>
-      <span class="album-date">2016 December</span>
-    </a></li>
-    <li data-lat="6.8" data-lng="-58.16"><a href="https://photos.google.com/share/AF1QipMrSzFHkXrkYnm8nbLooiENamOinKyfDSkYJ9hbtZy1Xbh-oKdNt1L-vsRyyLRZlw?key=WDNVTHdfb3hhN2hRUklyYU94b0dOdlUxUTZHc3p3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #c471f5, #fa71cd);"></div>
-      <span class="album-title">Guyana</span>
-      <span class="album-date">2016 December</span>
-    </a></li>
-    <li data-lat="19.43" data-lng="-99.13"><a href="https://photos.google.com/share/AF1QipOjh3X4nnO8alclAGHzblmFQ9cf2QQXk1QysJrFP-Eyq84TgsXOLwbmdtvYzmnlcw?key=eEVITUJZYjlfYllaazFPZU15Nl9CeGs5d1NWWmp3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #48c6ef, #6f86d6);"></div>
-      <span class="album-title">Mexico City</span>
-      <span class="album-date">2016 November</span>
-    </a></li>
-    <li data-lat="51.52" data-lng="-0.09"><a href="https://photos.google.com/share/AF1QipOwo3xF0Jewf8TSQ4jNS9rITu97zsfElUcvtmKOdiCtqtPjQKIPfweG47xEC5Uu-w?key=VnJ1WXJuWW9EV2tPVjloMmROaUZURGpTaGs0Qnp3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
-      <span class="album-title">London</span>
-      <span class="album-date">2016 June</span>
-    </a></li>
-    <li data-lat="27.7" data-lng="85.32"><a href="https://photos.google.com/share/AF1QipODnWnWxun8UafTpRvRgHWGLUoXU22BeNHPTLa08gNgL5JDZdDZybHaWuF4owDCdw?key=N25SSHdJQmlYWjJJeGZ4RzZITzl3SHVqR3ozaGtB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Nepal - Rebuilding a home + trek</span>
-      <span class="album-date">2015 December</span>
-    </a></li>
-    <li data-lat="-25.97" data-lng="32.57"><a href="https://photos.google.com/share/AF1QipMw_x_rHajJ3wSTLj1SE-QxyBiP8Sl7iNrr5y85JL90Ce1G45zNXCI9Km7cowAPvg?key=NjNJTENlc3VuLXpfUk5RQ2FfZnQ1U0VSU2VaTVV3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">Mozambique - Airport Security</span>
-      <span class="album-date">2015 July</span>
-    </a></li>
-    <li data-lat="38.55" data-lng="-78.37"><a href="https://photos.google.com/share/AF1QipPX65OoClxMPK3I2P-qF1Ocyyjd3An4NmrqANAUezbhe1nljt1DHCGfOOywoPguMg?key=Um5oRjVPbDU3bUQ1QXdHY2JiUUdJc2RZOTQ5S0FR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Virginia Old Rag Trail</span>
-      <span class="album-date">2015 July</span>
-    </a></li>
-    <li data-lat="41.41" data-lng="2.19"><a href="https://photos.google.com/share/AF1QipOFQc_hBSLngIVa8MGvoPMiAJaQsQqmtJZlvD792_9WR4t-7S2oks7lgGKSPPCNSw?key=X3hsSmJLTnc1N3FGTFVvUk4xOV9ib01oNDI5MDBR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Barcelona</span>
-      <span class="album-date">2015 July</span>
-    </a></li>
-    <li data-lat="35.0" data-lng="-106.0"><a href="https://photos.google.com/share/AF1QipM1sunRCTvoyZN39y5G7ETFPfVnDOVDy5K28mlPfhmmiaH6HB7vPYHfkn0yqxIjiQ?key=TGdYX2lteUktUHhfei1ZMkMzS2xnMHdKUzRFM3lR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div>
-      <span class="album-title">New Mexico</span>
-      <span class="album-date">2015 June</span>
-    </a></li>
-    <li data-lat="48.86" data-lng="2.35"><a href="https://photos.google.com/share/AF1QipPOrC09TqfI2qQ0NeToMBMjkoQHhtDbm1WU6sLHs3l4ObncmZEHAJNmMRqDgd0xWg?key=QjVOMEtxLU1IUTlmbkpIbnRITUVudDIzdW91dmtB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
-      <span class="album-title">Paris</span>
-      <span class="album-date">2015 January</span>
-    </a></li>
-    <li data-lat="24.56" data-lng="-81.78"><a href="https://photos.google.com/share/AF1QipPIA3X4IMT5OWRkHP4cvK4aTPyEJzoMLtvuAjWi_j7Yg7C8RIopwpn5-S3dMacV9A?key=cGhTaWIzWkd5VVBkNzhCamZ1aTJzLUdrTWg5NTNB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
-      <span class="album-title">Key West - Parasailing</span>
-      <span class="album-date">2014 November</span>
-    </a></li>
-    <li data-lat="41.9" data-lng="12.5"><a href="https://photos.google.com/share/AF1QipPqvib7KqbdMrOWjarQ3pklJ_KMBG_3G0UZndkDh6n9RyklYUs3El3lA4Bp2v32Kg?key=YmR0c0pCdm4yZlVuYmJ5VmtIOFBQZGsxSnU2UTR3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #e0c3fc, #8ec5fc);"></div>
-      <span class="album-title">Italy</span>
-      <span class="album-date">2014 July</span>
-    </a></li>
-    <li data-lat="-22.9" data-lng="-43.17"><a href="https://photos.google.com/share/AF1QipNRvXWrkNCCBC5WQgw_Ki8jyeDK-63QxLpNoXrM5Z27qglZ5xAX7ptrdEm4I02Awg?key=TlhuUGdRemhyZmRBcFNzLWNwRkk3TTZ3QXZMVUp3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f5576c, #ff6e7f);"></div>
-      <span class="album-title">Brazil World Cup</span>
-      <span class="album-date">2014 July</span>
-    </a></li>
-    <li data-lat="-25.69" data-lng="-54.44"><a href="https://photos.google.com/share/AF1QipMb3vKHW1AVRS7ZGh6LOR60-uN-xTucrKrKToeNpR0iQ4iBaqYTSKAR3COTsIIsUA?key=a2VadGdsUTdwY1JZNGwtUkZxTGVLLUtENXNUc1FB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #c471f5, #fa71cd);"></div>
-      <span class="album-title">Argentina-Iguazu Falls</span>
-      <span class="album-date">2014 March</span>
-    </a></li>
-    <li data-lat="25.29" data-lng="51.53"><a href="https://photos.google.com/share/AF1QipNJ9Aq3Vg44xl2t5zLR6ZTUto7U9KZtvNEq4QDm4cnH4E2agntC6hS64iR8ZNPJ6g?key=QWpPQjlBLWgwN3gtQ3BCMVpXbjlILWZUTmFsSWRn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #48c6ef, #6f86d6);"></div>
-      <span class="album-title">Qatar</span>
-      <span class="album-date">2014 March</span>
-    </a></li>
-    <li data-lat="-33.45" data-lng="-70.67"><a href="https://photos.google.com/share/AF1QipNLSwEBHcc0ZsAvDliuACW2_pklOgRi6kivrgJ8ttNSwWhLixaRKvL-PHVMVTlhSQ?key=eUdJMUlWR2laMGVSb0cxVGdVMXJ5Um0yaFNybTZn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
-      <span class="album-title">Chile</span>
-      <span class="album-date">2013 December</span>
-    </a></li>
-    <li data-lat="43.95" data-lng="5.45"><a href="https://photos.google.com/share/AF1QipMnHOgPWdcjaEKVr5GIMKhCDR-J3N6Vgt5gZsHgrj-yX3VhcLgB5dPeHakPcDMotQ?key=Z2VRTm01MzY2bk9aamhSQ0xnY256Mnp4cVpaeGN3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Provence with Salzmans</span>
-      <span class="album-date">2013 August</span>
-    </a></li>
-    <li data-lat="9.02" data-lng="38.75"><a href="https://photos.google.com/share/AF1QipPesX-WfA_OjCKcv_b7qBHuuPq3fENlXHHUbhEhFYztvLyHTs0O8BK6uAmnE5Ca9A?key=MjZYRXhHWklReEswWHZ0azNjWFQwcW5WTW15cmZn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">Ethiopia</span>
-      <span class="album-date">2013 August</span>
-    </a></li>
-    <li data-lat="-3.07" data-lng="37.35"><a href="https://photos.google.com/share/AF1QipPdXzyJSLDeCgxyo1nySxXlS08mOWw2XcnZpBiXGNM8m7CvK5JmaBCoyRqKvMOITw?key=dVpsamRHbnNHNDh2OHcyS1E4bVBvNF83NEdMcXdR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Kilimanjaro</span>
-      <span class="album-date">2013 July</span>
-    </a></li>
-    <li data-lat="-2.33" data-lng="34.83"><a href="https://photos.google.com/share/AF1QipM8ogWixEo6W8OCquOPwLkOVPj2TnIFjb-0OSZgPcKQQQldujUzEyuhMunGL6NFhA?key=S2dwcXdDRk4xQ0VtV2R2WGZnZlBQMEhSQnFKdzB3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Tanzania Safari</span>
-      <span class="album-date">2013 July</span>
-    </a></li>
-    <li data-lat="9.5" data-lng="39.3"><a href="https://photos.google.com/share/AF1QipO5TZEV6Mdqm3m5kkzlVk4GcM7Kt16xSVx3qDG0TpJ3aL3zrykgqtT3ZidSBfMkMA?key=VUMwQnlXOURpR3BqN29IaGlaNDFBeHZCaDA0TGZB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div>
-      <span class="album-title">Ethiopia- Lucy, Scott, David</span>
-      <span class="album-date">2013 July</span>
-    </a></li>
-    <li data-lat="44.35" data-lng="-68.27"><a href="https://photos.google.com/share/AF1QipNOtjb9tfMVaNpju4YWhXBSPWSm84Oj5wZda0R-6wOrK_3yRlqOVg2CsGYZgd3srg?key=QkN1RjRhVVFtbjFCak94SG9qLTdzQ2dYcFRxZDRR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
-      <span class="album-title">Mt Desert Island, Maine</span>
-      <span class="album-date">2013 June</span>
-    </a></li>
-    <li data-lat="51.54" data-lng="-0.02"><a href="https://photos.google.com/share/AF1QipOWTFWf_iwYGYa4MNsWEc2vasZupyozW405jjX-NkMLZz5IOKmIix-649UKjxfu9A?key=V2NJLVcyVlVLSXNZLUozWS1QWUg4cUg1QXpuSUN3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
-      <span class="album-title">London Olympics</span>
-      <span class="album-date">2012 August</span>
-    </a></li>
-    <li data-lat="10.98" data-lng="-1.11"><a href="https://photos.google.com/share/AF1QipORMRKenqbIdT5IPUDASOq48auCVhaOSoDinwXbbm6iVIlE6P_CEqFB45HrXCvhZg?key=UG9LV0FvNHpyMTk5SGJkdEpfQllYR2ZIWmZTSjVn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #e0c3fc, #8ec5fc);"></div>
-      <span class="album-title">Ghana, Paga crocodile photos</span>
-      <span class="album-date">2012 July</span>
-    </a></li>
-    <li data-lat="-24.73" data-lng="15.29"><a href="https://photos.google.com/share/AF1QipPJEYtB0zP9AhsblIaT-T5M1yXNGnLhJKiNZfU0plahJtrEX5DvfOZ_b3ut1Dbcvw?key=U0pHb2NHc3VhVWRiUFlDcS0yUjNtckxOd1FVekNB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f5576c, #ff6e7f);"></div>
-      <span class="album-title">Namibia running down dunes</span>
-      <span class="album-date">2012 June</span>
-    </a></li>
-    <li data-lat="44.37" data-lng="-121.14"><a href="https://photos.google.com/share/AF1QipNKGB0QFW4enca1nVu1BpTg7Pkc4cS0DJ9Q84l0eF915423Jl2_RMaJQI0bkb_Zkg?key=WWd5MUhIdXZIS1JXd2pOTkwyZGxTWHBZeVZKdmxB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #c471f5, #fa71cd);"></div>
-      <span class="album-title">Maya @ Smith Rock State Park, rock climbing in Oregon</span>
-      <span class="album-date">2012 June</span>
-    </a></li>
-    <li data-lat="-41.16" data-lng="-71.88"><a href="https://photos.google.com/share/AF1QipOHRGxLKKoeb7M-2plSEuxGElCrmvomDAK4fdtzHUGRFi3DvIDx8Y8bn2xcAo8n_Q?key=ZWR0OTZNOTFQdHBCS01hblhIamt2VDFnYUF2eEZB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #48c6ef, #6f86d6);"></div>
-      <span class="album-title">Mt Tronador Base Camp Argentina</span>
-      <span class="album-date">2012 January</span>
-    </a></li>
-    <li data-lat="0.31" data-lng="32.58"><a href="https://photos.google.com/share/AF1QipMXFrP8VV8qCdV3sFPq-S7hmtaUCBePo6z_BA9bz1o_nD0wjSAZT2a5pVvFrlEweQ?key=QmUyYTR3alhpQ2ZqMjM3SVVPeHN0MDBRM2gwOFdB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
-      <span class="album-title">Uganda and Kenya with Parkersons</span>
-      <span class="album-date">2011 October</span>
-    </a></li>
-    <li data-lat="14.47" data-lng="-3.0"><a href="https://photos.google.com/share/AF1QipMO0uQkuV2jtsx_oBOM4MhToyBWLU7o-FFSImoKqHMUgvCdMB63Si1oFiE3H3XImw?key=b2FxVFltSER6R1VfbzZ1bDVXQWx2UTlQN280bC1B">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Mali, Dogon country</span>
-      <span class="album-date">2010 July</span>
-    </a></li>
-    <li data-lat="12.37" data-lng="-1.52"><a href="https://photos.google.com/share/AF1QipPcEHYqH4QSTG2AsfPKJ34Tz3XgaWTM7bQo3xOu6aGurMGxL8lgsWNIlkGsglZgcA?key=YjNEblVoRmlwZkttUUJPaGktMjQwdm5wMmF3UVJR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">Burkina Faso</span>
-      <span class="album-date">2010 July</span>
-    </a></li>
-    <li data-lat="6.13" data-lng="1.22"><a href="https://photos.google.com/share/AF1QipOhY6OCQLptJrJZv0vxf6CA-XWJZ9QlsNvzR47CTkEBeBlHgDt6WQO1GcKysQEoHQ?key=QUF5X0ZfOTJEWTFoOEV3MG5rc0VUQkFLN01yZUx3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Togo, fetish market in Lome</span>
-      <span class="album-date">2010 July</span>
-    </a></li>
-    <li data-lat="5.6" data-lng="-0.19"><a href="https://photos.google.com/share/AF1QipPU7uuK7PE_ssYsmDHm3pAYlrPjxxPsqm2k8ytVn5odv_I0ox46tGvGHhH1QA2tAQ?key=YmVqWnAtNmFJTDNTMlktZkpqdHp4NWZHNzB6aHFR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Ghana, by Aude Guerrucci</span>
-      <span class="album-date">2010 July</span>
-    </a></li>
-    <li data-lat="25.2" data-lng="55.27"><a href="https://photos.google.com/share/AF1QipNfO04fXwGFNK2qIBWELLC93TzfoLfO_zj8p36yzfxe7vdynL5KQIuUFoDKarzs_A?key=amFhNzhnX29QS09WYjVCSFVjY01wODlpQXY4YXpB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div>
-      <span class="album-title">Dubai</span>
-      <span class="album-date">2010 June</span>
-    </a></li>
-    <li data-lat="31.77" data-lng="35.23"><a href="https://photos.google.com/share/AF1QipMLRzYa0ggHh1HPR0JghFUx61BadiHLBxjbMcnYtWDQoSHpCGajd2aMvROOt9edFQ?key=cnFhOFRpN1hrVEpIZm1JQWpRU1JvcjlxNmxXWDVn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
-      <span class="album-title">Israel</span>
-      <span class="album-date">2010 June</span>
-    </a></li>
-    <li data-lat="42.51" data-lng="1.52"><a href="https://photos.google.com/share/AF1QipOoe7st32v1QnnxAcbXR0Pvtbw6Q9HbOn1SIq4r6QqBrwxvPcvCa22T0QdeSWoj0w?key=TENHSlg5SVdid3FsYk1LOVU5MGVFWE5jZ0F6UHhB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
-      <span class="album-title">Andorra, on via ferrata at social network conference for Esther Duflo</span>
-      <span class="album-date">2010 June</span>
-    </a></li>
-    <li data-lat="41.37" data-lng="2.15"><a href="https://photos.google.com/share/AF1QipNhSbWNLJFr3ej_svNFbZ2LOlPar-jpJnz7ytdVd5kphcK1zAhcf8jWxvCWpJTm5Q?key=T0dqcTFMSDQ3YTVIbWpTX2I3RDA0N0hFdi1ZQkp3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #e0c3fc, #8ec5fc);"></div>
-      <span class="album-title">Barcelona</span>
-      <span class="album-date">2010 June</span>
-    </a></li>
-    <li data-lat="14.65" data-lng="-91.27"><a href="https://photos.google.com/share/AF1QipNM80mZlXmZm2U0MoZQielE0v5Ntu5KARo-411bhuvAA93Tpxjf1gtWFfCRaItoSw?key=UEpQV1d1TUhzQ0FPX0hob3JaRmZDVUMxQWtEdzFB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f5576c, #ff6e7f);"></div>
-      <span class="album-title">Guatemala, Volcan San Pedro</span>
-      <span class="album-date">2010 March</span>
-    </a></li>
-    <li data-lat="14.69" data-lng="-91.18"><a href="https://photos.google.com/share/AF1QipMcNiwGTSaqtSdNn0QeBOMYIxs0oBN6f0fhX_4EVKA8820BmgJSNIVnD_A4Umf54w?key=RjhjWllrYXhyR1pPckd5YVVQOGExN1kyVDFxZWFn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #c471f5, #fa71cd);"></div>
-      <span class="album-title">Guatemala, Lago Atitlan</span>
-      <span class="album-date">2010 March</span>
-    </a></li>
-    <li data-lat="17.22" data-lng="-89.62"><a href="https://photos.google.com/share/AF1QipN_gEaOYLzKdKYdYsVhbqmoCVhu4VP2MJh9MCdpuXfZ_Ecy8SPv34ODx4cmiryTHg?key=WXV3UzVZRjBadFBBMUlnSkx6RUZEbWlUZEtaWUxB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #48c6ef, #6f86d6);"></div>
-      <span class="album-title">Guatemala, Tikal</span>
-      <span class="album-date">2010 March</span>
-    </a></li>
-    <li data-lat="11.31" data-lng="-74.09"><a href="https://photos.google.com/share/AF1QipMLH2QoGeiPhtVhQgtBr9VSiLbWCsz-yDNd0o6f62W8PHfDkvLBI0i8tEDUAALvZg?key=OE1DdjY5TEFNUnMzejJSTUJnOFgyejhETVpsRVRB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
-      <span class="album-title">Colombia, Tayrona Park, with Jake, Gabi and Dean</span>
-      <span class="album-date">2010 March</span>
-    </a></li>
-    <li data-lat="5.65" data-lng="-0.25"><a href="https://photos.google.com/share/AF1QipPrx9GNucilW0s9nw4wThEaaxnQ69-2qNn2gmrOgbJnkGXaBPKM6KeL22jeqwiFzQ?key=QmluWDYwTzB3YjY5YXpQQXdteEhtdU5UQ1BtYjRn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Obama sightings in Africa</span>
-      <span class="album-date">2010 January</span>
-    </a></li>
-    <li data-lat="34.26" data-lng="108.94"><a href="https://photos.google.com/share/AF1QipPp6YV6vdASmt3NYvlsa9z-UvpG6aot9FlvaaLDTxvFmp6dJgTuY1rzIeJNhVMIyw?key=a2M5SHdobmxTNVlKT1FxSDRNSTI3RkZsODRLaE9R">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">China</span>
-      <span class="album-date">2009 August</span>
-    </a></li>
-    <li data-lat="9.4" data-lng="-0.84"><a href="https://photos.google.com/share/AF1QipMgVWt1WD2grhsFmND5ak5N8obzDS3pdeahS6fWrN8fqOdBX91ijaHfV4fTveXbVA?key=b3JlQWJNdDZVVGZ4Q2VyMG1tNmZRTTRVY2EyYW53">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Ghana, trip to Tamale from Accra</span>
-      <span class="album-date">2009 July</span>
-    </a></li>
-    <li data-lat="5.55" data-lng="-0.12"><a href="https://photos.google.com/share/AF1QipNhoQqkZkOb57WRihTz_a5pPwJvzZhWT07yH6DGi3_H9FLMjkYHYc_l1m_mUJC-Tg?key=cTJVNXVZZ0prbzRWdnhiX2hITkFTRml2TkhTTkR3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Ghana, Obama motorcade</span>
-      <span class="album-date">2009 July</span>
-    </a></li>
-    <li data-lat="0.85" data-lng="32.0"><a href="https://photos.google.com/share/AF1QipP5E1T2FkMEblxQaUHdwyYRk6XUiNb49cjIEZDReaxdohvkVatKjf73jczN7CU4Qw?key=NXNLd3JCNDlnMjlEZTNobDQ0QUFpT3NuVzBxdjJR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div>
-      <span class="album-title">Uganda</span>
-      <span class="album-date">2009 July</span>
-    </a></li>
-    <li data-lat="-1.5" data-lng="35.14"><a href="https://photos.google.com/share/AF1QipNZs2fpc2ZgXktbNAjCXZ4lJiVxze-HtLHWqJnHp5jENOtHXVUASxWpHxmmp13xvA?key=Tmp2SS1mX1hPWWRta3B3Rmh4UlI1SS1qVWFBZVNR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
-      <span class="album-title">Kenya, Masai Mara</span>
-      <span class="album-date">2009 June</span>
-    </a></li>
-    <li data-lat="41.39" data-lng="2.17"><a href="https://photos.google.com/share/AF1QipNMHtXZChfIv_Gymd76ASDxR-is_yWQyyER4vLbfVTr7DTc8Sczrvs0wG5bBb4-bA?key=VHpMZDVMMDF6ZGc5czJXaF9iNlpiemVFSEZsWUp3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
-      <span class="album-title">Barcelona, Spain</span>
-      <span class="album-date">2009 June</span>
-    </a></li>
-    <li data-lat="43.21" data-lng="2.35"><a href="https://photos.google.com/share/AF1QipORKd66J3qeF9A7WakKzUCmbyP4HHmogBDBTTNTVWa-QYtdZitDtxvoguCSUAbozQ?key=eHZYemIyWFV5WVdmeDYyVlBDVV9RTWpOU0ZoRzNB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #e0c3fc, #8ec5fc);"></div>
-      <span class="album-title">Carcassone, France</span>
-      <span class="album-date">2009 June</span>
-    </a></li>
-    <li data-lat="49.08" data-lng="1.53"><a href="https://photos.google.com/share/AF1QipNikmMIrbkkJbS6cTayFSWcQfIgjHh-spq-PbxH9e_vt0TaRUN6WjcRpUayIxt9ig?key=RkxzVXItaDFpRjdpb3U4ZTVHNkpnY0ZTcGtic2JB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f5576c, #ff6e7f);"></div>
-      <span class="album-title">Giverny, France</span>
-      <span class="album-date">2009 June</span>
-    </a></li>
-    <li data-lat="60.39" data-lng="5.32"><a href="https://photos.google.com/share/AF1QipMMlGwFSOZLTTvzb2Hq_B3IuXQgTkS983NDLdL6RFDCZ_GlyGwpyhYfjTrmu1bycA?key=RF9ZejRRMTctakJhOGVmaVNFOFFwcS1CS2dzNkxn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #c471f5, #fa71cd);"></div>
-      <span class="album-title">Bergen, Norway</span>
-      <span class="album-date">2009 June</span>
-    </a></li>
-    <li data-lat="30.04" data-lng="31.24"><a href="https://photos.google.com/share/AF1QipM0zqAvJe5d8PwiFh1SjdhoZ9Lo7ziP6iN4Evz0wxpTHgl3UI50sftN1fOhpt9YAQ?key=M0ZoNlFfNDZ4UE9fbTNBNnNBODBxck9rNFBMcEx3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #48c6ef, #6f86d6);"></div>
-      <span class="album-title">Egypt with Maya</span>
-      <span class="album-date">2009 March</span>
-    </a></li>
-    <li data-lat="37.64" data-lng="21.63"><a href="https://photos.google.com/share/AF1QipOWYB0qUgan1e91dzTYscg_na_crbm1JN-ZqEbyy1eOdis_ClFMsQrxI6dgw2m7aQ?key=dVJJZ0ZCdWVBekljT1ExR18zVVhiTVJmTXdWcnVR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
-      <span class="album-title">Greece</span>
-      <span class="album-date">2008 August</span>
-    </a></li>
-    <li data-lat="5.63" data-lng="-0.22"><a href="https://photos.google.com/share/AF1QipOw2g_i43N9GwCdngf1LTyUXSG0A_2qJDYzBNTGDb9ciV-OmZ9NT13MkTj-0HD_KA?key=cDJET0NzMGJTN0xlSk56SVV2Qk93VTNlU2o1NFNR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Ghana</span>
-      <span class="album-date">2008 July</span>
-    </a></li>
-    <li data-lat="51.50" data-lng="-0.15"><a href="https://photos.google.com/share/AF1QipMpAWcu946KdYkaWMRSEy545vMpDTPWSrR9vTMbS55dw0h4qMNLMx2BRH_Mgh8eGw?key=Q1dlSTBhSGlvaG5uUFhqY1dnRWZyNWc1N2JWUFZB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">London</span>
-      <span class="album-date">2008 July</span>
-    </a></li>
-    <li data-lat="14.0" data-lng="-3.5"><a href="https://photos.google.com/share/AF1QipPTg9ooAbWYU2IHkz-SQSVq-dcusdKjeObYEuFDcI3bcPFBZGW9Oly0MfLLOkCyvw?key=amRfYmdtLXQwcEhybmtHMGNHaTlTREFRb1AtdHJ3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Mali</span>
-      <span class="album-date">2008 July</span>
-    </a></li>
-    <li data-lat="32.01" data-lng="-6.72"><a href="https://photos.google.com/share/AF1QipMOwQeNWbLM9xGwmz8TYGcZvpgnIrnvEVCfC0hvMRG-DWDJhDHDeSYpZWH-SKxkkA?key=MS1tdXhjUnhjUGtLQzBjcEY1OUtsU0Ruam1GOExR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Ouzoud waterfalls, Morocco</span>
-      <span class="album-date">2008 July</span>
-    </a></li>
-    <li data-lat="53.35" data-lng="-1.83"><a href="https://photos.google.com/share/AF1QipMOwQeNWbLM9xGwmz8TYGcZvpgnIrnvEVCfC0hvMRG-DWDJhDHDeSYpZWH-SKxkkA?key=MS1tdXhjUnhjUGtLQzBjcEY1OUtsU0Ruam1GOExR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div>
-      <span class="album-title">Peaks District, England</span>
-      <span class="album-date">2008 July</span>
-    </a></li>
-    <li data-lat="-25.34" data-lng="131.04"><a href="https://photos.google.com/share/AF1QipP1iFy5DVQb8XIprxGYtzhQJdbvu9Vm9AQQvEtO56NE1hsahsUetlcjp2vbKPGf2w?key=VC02LXlVeWdFbEZfem1qOUFrRGk5UGRDWHY2RVVR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
-      <span class="album-title">Australia</span>
-      <span class="album-date">2008 June</span>
-    </a></li>
-    <li data-lat="-8.41" data-lng="115.19"><a href="https://photos.google.com/share/AF1QipOsJ4qwkxxcrAcwF3D_4OpvZzJZELCPX1zhGXzMoAbrOKjxBDDIy_ovac4NmuD9xg?key=c0tZdDhPbUxkR0tUMlNEbTdUQTFuUzRkTnRmRWx3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
-      <span class="album-title">Indonesia</span>
-      <span class="album-date">2008 June</span>
-    </a></li>
-    <li data-lat="9.93" data-lng="-84.08"><a href="https://photos.google.com/share/AF1QipNRLQTKkm8rIFDxCyFzbTOWjW2qFssq1EF4FGcIrMfYmOpRegaKi5cP78sGrh6C2g?key=MlFQcTUyODZPU3JQUkJJMlNoMEhpNDF2anZ2SkFn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #e0c3fc, #8ec5fc);"></div>
-      <span class="album-title">Costa Rica</span>
-      <span class="album-date">2008 March</span>
-    </a></li>
-    <li data-lat="10.47" data-lng="-84.01"><a href="https://photos.google.com/share/AF1QipMA9Uh67O6zH_F-xRRvNJcMZ8oSESJ2jmCXL3TpaPeLch5EXgqFWLELMjNR0UdgZQ?key=ejN4c3o5ZzVhY2ZMRnBlY0VIWTlOLVh6M25DcXdB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f5576c, #ff6e7f);"></div>
-      <span class="album-title">Costa Rica – Ecoglide</span>
-      <span class="album-date">2008 March</span>
-    </a></li>
-    <li data-lat="-18.88" data-lng="47.51"><a href="https://photos.google.com/share/AF1QipMtkn5lqChOFQqHAqxnGZayMkNBsQY66Ujx8WmpE4d8npkP-0kC9-K0HyV7NXCqog?key=SUgyMzlvRGZaT2NqOWREdEF5djQ2eWNrREI4dEhn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #c471f5, #fa71cd);"></div>
-      <span class="album-title">Madagascar</span>
-      <span class="album-date">2007 August</span>
-    </a></li>
-    <li data-lat="47.5" data-lng="19.04"><a href="https://photos.google.com/share/AF1QipMTA_mwGyq4kIs4n6OelauH5J2TPgcCcleypmjagAtS5gCzqeSAgNQwVn9NY_T0OQ?key=SnFUQXNZYWJYdGl3aTJQTnY5d29kYkRVb2ZuNFF3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #48c6ef, #6f86d6);"></div>
-      <span class="album-title">Budapest</span>
-      <span class="album-date">2007 August</span>
-    </a></li>
-    <li data-lat="51.18" data-lng="-1.83"><a href="https://photos.google.com/share/AF1QipNEVJKXFfyxPdDCd6xNvsd9Ul9G2zU0qDfMI3JDMG7uAlE87Tmumrh7Ec5JCqyyBQ?key=OXZTQmlZRjRKMzluOEVDYy1DWXpnQjJ0VVFVdTBB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
-      <span class="album-title">England</span>
-      <span class="album-date">2007 July</span>
-    </a></li>
-    <li data-lat="42.11" data-lng="-72.08"><a href="https://photos.google.com/share/AF1QipOn5RdBKWKH9eqtK3fwN01LS_rmrWZYsEJ3ywppt-I1R39vDJp2bZflG_t5ZRAVWw?key=NTYyblJNYWhiYmE1MmlBSk1hb0gzemtFQ2dvdjFB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Old Sturbridge, Massachusetts</span>
-      <span class="album-date">2007 April</span>
-    </a></li>
-    <li data-lat="5.57" data-lng="-0.15"><a href="https://photos.google.com/share/AF1QipNfOFemDt0FMRFSijC-c6MuVk5tVYAqrdQbatnC0J6yl75ezHD5ZIugt11gKHP4Iw?key=dXAtMXlLYXhTYk1OTl9CWXdhb05zS2drYTZyNmpR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">Ghana</span>
-      <span class="album-date">2006 August</span>
-    </a></li>
-    <li data-lat="22.32" data-lng="114.17"><a href="https://photos.google.com/share/AF1QipObSTS9_wDgpu50EX1mD6soRdCAuCAHwXGG0XtRx1wHxmouX2o8vXVwdv-Ig9sEhw?key=ZGxTa0JmWmNVZVhtSm1FWE13c3RwWU5CS0tjeldR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Hong Kong</span>
-      <span class="album-date">2006 July</span>
-    </a></li>
-    <li data-lat="16.93" data-lng="121.06"><a href="https://photos.google.com/share/AF1QipMCnf_wC1SxEXtilf3g3sGfZ_wlt0Yj2gASPh4bVe7ySGEH8Q_6oi9erDmIoCY83Q?key=Y3llcy1EUU9QMUxndkhxZ0ZQWVFLNFZWMDZwSjhR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Philippines</span>
-      <span class="album-date">2006 July</span>
-    </a></li>
-    <li data-lat="10.85" data-lng="76.27"><a href="https://photos.google.com/share/AF1QipOnnmwBZ1mDwmY2sfAA_VaX7yIi7EdANjafEu2GrjnUG3UkRcE9QytDXxwX_4oPDw?key=VnZkUnhJOVI4NnkyUzlfMjFaenRMcnhjbGtKSmtn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div>
-      <span class="album-title">India</span>
-      <span class="album-date">2006 July</span>
-    </a></li>
-    <li data-lat="-44.5" data-lng="168.35"><a href="https://photos.google.com/share/AF1QipNgll2hZwm4i49HEEVJrnrRlSOyBIeal4-SfHJpd1qVHmQVEk1UKLbsrZFWb8s3dw?key=aXBxckNMN0pYdnJucTVOa05lcUNBR3lEN0RjT01R">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
-      <span class="album-title">New Zealand</span>
-      <span class="album-date">2006 February</span>
-    </a></li>
-    <li data-lat="13.76" data-lng="100.5"><a href="https://photos.google.com/share/AF1QipP9XSedLqk9-o-9KLkti0ubi6_wlFvkBiP4V-8sKL6TA8DeF4faDtJgjambbSaidw?key=dVFYbmJobDdvOVd2TUJKTmZIQ1JNWkI1M3pOckJn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
-      <span class="album-title">Thailand</span>
-      <span class="album-date">2005 December</span>
-    </a></li>
-    <li data-lat="-33.92" data-lng="18.42"><a href="https://photos.google.com/share/AF1QipOYxqPOKNIQc07S_1zalhGlOvEWjBjFb8-a8-pzBdJOr1ke9UET2beSjPhzMJgl_A?key=QzljLXI4cmEycVNyUGZVVjd2ZXZ1RldjRmE4UDJR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #e0c3fc, #8ec5fc);"></div>
-      <span class="album-title">South Africa</span>
-      <span class="album-date">2005 April</span>
-    </a></li>
-    <li data-lat="-33.87" data-lng="151.21"><a href="https://photos.google.com/share/AF1QipOSCv10rbUX9io8sSGLRsZv07hHxIOCxMoh4pkbo2WIIdnHWV9q4s44fPVuqjPEkQ?key=VFpmcl9mM1RvUnNaZktRaFVoRXprSDc5RWxrMU5R">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f5576c, #ff6e7f);"></div>
-      <span class="album-title">Australia</span>
-      <span class="album-date">2005 February</span>
-    </a></li>
-    <li data-lat="-34.1" data-lng="18.6"><a href="https://photos.google.com/share/AF1QipNsINxkKwjn09LHhumNe4UlUQ0y27p8dY9TQal6kraNSVPgTcc_I0pJMI5cCS2cUA?key=YkdLVDRIaF9Na0RMa0Z5Zkh0NjFuMGJ6RmFzd3JR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #c471f5, #fa71cd);"></div>
-      <span class="album-title">South Africa</span>
-      <span class="album-date">2003 March</span>
-    </a></li>
-    <li data-lat="-0.95" data-lng="-91.0"><a href="https://photos.google.com/share/AF1QipMsT2hoY4Z6-vX9w8E3IgWbsUZYj09NoTu-1orlR-2Fv4QdvL1QqTigyLxJjUWQ_Q?key=LTA4UW1uN3lFYU5kTlNwdTA5N25Vb1hvN19LeF9B">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #48c6ef, #6f86d6);"></div>
-      <span class="album-title">Galapagos</span>
-      <span class="album-date">2002 July</span>
-    </a></li>
-    <li data-lat="39.1" data-lng="-120.04"><a href="https://photos.google.com/share/AF1QipMVOcq27jJAQQyDOnfIUmJ28cgg1Ydg6iAKrg4kU-UZAk-fFZ5eW6izijyFSbZZ6g?key=QmlPRjdnN0tFMEpEMGpkSHN5Qjd0dHY1c2RSSkFn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
-      <span class="album-title">Lake Tahoe</span>
-      <span class="album-date">2001 December</span>
-    </a></li>
-    <li data-lat="-26.52" data-lng="31.47"><a href="https://photos.google.com/share/AF1QipPKMC94NlQvEREzkxkpvh9hdq6lMh5mOBEK8wE84T-shbZNJ_fTfghf9nkRAetLiw?key=MGY5ZFp0LVBFRVVpUE1QejkyMmtuREFTNVdha1R3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Swaziland</span>
-      <span class="album-date">2001 March</span>
-    </a></li>
-    <li data-lat="-29.37" data-lng="29.45"><a href="https://photos.google.com/share/AF1QipP29I05A4MXeExNlc2bEUSg0fQZ0JxeLD-obbfdX2pqJCNNmf9qwYR1_lBugeGbPA?key=YTVmbWUwb25FaHlpdE8zdG9obTJ0Ni02ZlhZclpR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">South Africa - Drakensbergs</span>
-      <span class="album-date">2001 February</span>
-    </a></li>
-    <li data-lat="-22.57" data-lng="17.08"><a href="https://photos.google.com/share/AF1QipOGgYVMzC6t-wasKDF1nHmP8KJKHN59D_TMnAZgt3B-wEqnbTF2CC3uTWZnHYFRuQ?key=OXhzeVJwbnJzU1FfMGVOREE3RDBpZzlRNDhEQTBR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Namibia</span>
-      <span class="album-date">2000 December</span>
-    </a></li>
-    <li data-lat="-20.35" data-lng="57.55"><a href="https://photos.google.com/share/AF1QipPJL0mthTPXO3UXf0Xhdt47OX0-lDPXp9iDuU4gYcC7Np0wJ9kWG_QU1dP_rLALOg?key=ZTZkWDNodkc4QUhoSTFrSEYyTW4wNHVMTElTODZB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Mauritius</span>
-      <span class="album-date">2000 November</span>
-    </a></li>
-    <li data-lat="22.31" data-lng="73.19"><a href="https://photos.google.com/share/AF1QipMXhOEnCFmdRbhTxfYA-RMPBipEDKnpWWDscnpDvr6nX6LOGhyzPjP4qqWJQ1kIeA?key=azJka1Y0ZFJ5dkd4bHFocVd3YWNRUHZIRlp4WVJR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div>
-      <span class="album-title">India</span>
-      <span class="album-date">2000 November</span>
-    </a></li>
-  </ul>
-
-  <!-- FAMILY PHOTOS -->
-  <h3 class="photo-group-title" onclick="toggleGroup(this)">Family <span class="toggle">&#9660;</span></h3>
-  <ul class="album-list">
-    <li><a href="https://photos.google.com/share/AF1QipNVYPfkSKWfxLN9xdbvGGxDlpe-RaabvHmj7z1jHFPJIGHQMUsUBtuJ4OMuVp2QNg?key=MWQySkx2OXktclpfVzRaYXVtS1BXSkZ3Q0tUamJ3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
-      <span class="album-title">Dean’s 40th Birthday Photos from IPA team around the world</span>
-      <span class="album-date">2010 February</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipPO-m1uTPCqQhJam63oDOecNcnLfMBVgGS6KRy4dlpOf05p9Qjg-DiDnFWF91SS9g?key=UlNmNjYzMmRDc1VEUFdfdEE2VmFMb0VXOTdRXy1n">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
-      <span class="album-title">Max’s Dance Recital</span>
-      <span class="album-date">2005 May</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipM-eb_b8zl17Mx9SQYWM4XWJNuNQB-_FdMPMIGemzXFwI6uN3hI5lXtYDUP5T_OAg?key=cFhicW1OVUZoM1ItRXdvcHZXUVc3UThYWERIMjBB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #e0c3fc, #8ec5fc);"></div>
-      <span class="album-title">Max, Maya & Gabi</span>
-      <span class="album-date">2004 December</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipM5trznCPWlP7JkOOsEg00lOavrupiVzOU2JSPYjoZAGS-gIJ63TF8-Y7j7JZSLpw?key=cDlXN3pRY05uVjltRXRJdmhCdnd3WVlQaDg4RGNR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f5576c, #ff6e7f);"></div>
-      <span class="album-title">Maya</span>
-      <span class="album-date">2003 May</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipOSJcRvOJb41DB3og9ebGd9in2h-mZTh9iDxndcY_Nm56sXvkwv4JdMqiVTh1UzGg?key=SS1hVU1KZkczRU5hamY3RjJWV2JvY1pEZmx1WTh3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #c471f5, #fa71cd);"></div>
-      <span class="album-title">Gabi's Birthday</span>
-      <span class="album-date">2002 September</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipPjB7i7Et9yzHVW8FFeV75Txj9p68IzVTfzWVKWd3NeY32uGoZL3NtvpVYOIChCFw?key=VlpiQkJmTnlhMEZTWFBHcG1HN2FRamYzWkF3WlR3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #48c6ef, #6f86d6);"></div>
-      <span class="album-title">Favorite Family Photos</span>
-    </a></li>
-  </ul>
-
-  <!-- BIKE TRIPS -->
-  <h3 class="photo-group-title" onclick="toggleGroup(this)">Bike Trips <span class="toggle">&#9660;</span></h3>
-  <ul class="album-list">
-    <li><a href="https://photos.google.com/share/AF1QipPS0GxV7bnAT3EU21ERchWcwl7XiBfsPHHfta_kJeHSpb9BVp63xOpu0cVfbAbHJA?key=Q09jMW9ORlN1dEVIaHhwZVh6MnY2aldxWElZQXR3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
-      <span class="album-title">St. Louis to Key West</span>
-      <span class="album-date">2018 June</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipPB3RujCjh416yYv32hRJDHQgjzKB95axpZh10DfSMCJv0SLoF0mqnn8S_M8m8EfA?key=TzJ6c1NXSUpFLUFNei04NWdxcFNHUzlUMkxWTWhn">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Bike School</span>
-      <span class="album-date">2018 February</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipOBbGz__A5_ANLC3ATER48kIQ4diDtF7ecKA8B22dOhJobElDZL-9Cb3wc6n0T50g?key=cGc4YXA4VlRabWNNUDFMdXNHQ1lzdkJ0ZDY2U1BR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">Washington to North Dakota</span>
-      <span class="album-date">2017 July</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipNMv71IVN_WN58DXhIFj8V7nxYIiUBGd7f-GHzC0matS7cfpVwR2v4OxT0ePcWIuA?key=ZDl4cUNCb1JXUlRXdTNzTldYN2duck04VUVKNHR3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Philly to Maine, College bike trip</span>
-      <span class="album-date">2016 July</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipNofNGBPVu9eiCPmDseUVWk5UjUjVSfU80C84p6ePX3GjqPATizc08dqFUKB-1r6A?key=aGEwRUpndk1sRFNOQ0Rab1hvRTZGc3BYUjFDaXF3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Alaska</span>
-      <span class="album-date">2014 July</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipPu-vP2UYB-oReCtekYsX3wcsfzBW6mfrMGn7Sm9MKz8Hyb-5PkEZfCXwQjswn15w?key=SVhzTWNXVHB0dTFtOGhzTEl0NEtJbUxMMW5mMGZR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);"></div>
-      <span class="album-title">Spain - Pyrennes</span>
-      <span class="album-date">2013 July</span>
-    </a></li>
-    <li><a href="https://ridewithgps.com/users/996908" target="_blank">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
-      <span class="album-title">Ride with GPS.com</span>
-    </a></li>
-  </ul>
-
-  <!-- PROJECT PHOTOS -->
-  <h3 class="photo-group-title" onclick="toggleGroup(this)">Research &amp; IPA <span class="toggle">&#9660;</span></h3>
-  <ul class="album-list">
-    <li><a href="https://photos.google.com/share/AF1QipMUTI8yl2Qgjo2TOPv0FV3FEYmKB3TmHolByZmsHn9YAP-yKlL_5N1wp3cMCQI_xw?key=Y196bXVLVjJJb3B6dEdNSXZMT3plWFMtT2ZYLW9B">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
-      <span class="album-title">Ghana, with Graduating the Ultra Poor field photos</span>
-      <span class="album-date">2013 July</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipPXaBo2NLSuKr5xmqI5OimVedehDzeulrUkCQG2-abDqM-OBPJZHjbHic_yM_CC3Q?key=aE1hQmdlcDQxeU52bTFKcVdVbkpOZEg1ck5ZdkpR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #e0c3fc, #8ec5fc);"></div>
-      <span class="album-title">Mali, Saving for Change project photos</span>
-      <span class="album-date">2010 July</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipN3se3UUCMUMoj_0hC65U6XFYulDoI5Za82gN_RQIamec1siV617233tzEyp0de9g?key=WmFsR3h2V21Wc1hfdkN4MDQzZ2h4aGd1S0xCRC1B">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f5576c, #ff6e7f);"></div>
-      <span class="album-title">Ghana, field visit to farmers with Chris Udry and IPA team</span>
-      <span class="album-date">2010 June</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipMnlJ80nUkJnE1rrxJ3IrqIxZ-M9QCioxCaE_-4dWAqw2BHpc1eyoSwY0jbgpt05w?key=V2Q4N3B3blhINmdwNWRQUEsybGVYQlBmdjBmQnFB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #c471f5, #fa71cd);"></div>
-      <span class="album-title">Namibia, project and other photos</span>
-      <span class="album-date">2010 June</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipOZRCzTvMeuwJspwP4KH2Z9LL1QcQZgQCMrrhMIiow3i_20C9tl35EilAs9f0b0qQ?key=V0dwbHJYb0w0UVp2eUREYmZsaVRvY2FLRUVDbTRR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #48c6ef, #6f86d6);"></div>
-      <span class="album-title">Ghana, Wii waterfall IPA outing</span>
-      <span class="album-date">2010 June</span>
-    </a></li>
-  </ul>
-
-  <!-- OTHER -->
-  <h3 class="photo-group-title" onclick="toggleGroup(this)">Mishmash <span class="toggle">&#9660;</span></h3>
-  <ul class="album-list">
-    <li><a href="https://photos.google.com/share/AF1QipORvQJmz96ryTVIiGu3ft77UYisRSMspRUce1YGhxRCHdelP5o9Wu-AOK0TdaT1KQ?key=S25SeEt4dy12M09wcUVEWkpkS0Ztbnk3cDN2YmhR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
-      <span class="album-title">Funny Signs</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipOgnhUYi6LyCm8NlGdZb-P8eG4S7zHjSTVklu3c9uxlllQ5rlWFzTbUfoINUTE_rQ?key=cERVVGw3U2RCWHRGbXNXSWJJdEFwQUdPeUdhbGpB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
-      <span class="album-title">Favorite Travel Photos</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipNPeaDDfk_1pbOzXczyIiXx0PT_Ql2_hRbbcYYPZwJ5Q2QND2_mJOQ4-tmk1pvxRg?key=STJoYzBtaWtJZ0JpeUltSkM5ajlieXhSYzlBQmJB">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
-      <span class="album-title">IPA Project Photos</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipPaAuMaHPb6TCG2QRK7qFHmpxqI949nmhvWOrZIa3wDWVPtpN8X9Uqlqr9lDJSZ2g?key=dG1pTkVxd0U5NWJoZjRvbm04WFVaNHlSdnduVXR3">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
-      <span class="album-title">Other Photos</span>
-    </a></li>
-    <li><a href="https://photos.google.com/share/AF1QipO6du1dZTiQ3_qSDClpts-E7jB9Yj0UaacnkSXvehoG9f7eJRMGXZnw_UyovGZs6Q?key=a05oMWpoMTl1NDN0dVRucFVwVzZpc1VRajl2Z3RR">
-      <div class="album-thumb" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);"></div>
-      <span class="album-title">Dudley</span>
-    </a></li>
-  </ul>
-
+  <div class="photos-layout" id="photos-layout">
+    <div class="photo-top" id="photo-top"></div>
+    <div class="photo-map">
+      <div id="travel-map" role="region" aria-label="Map of travel albums"></div>
+      <div class="photo-map-foot">
+        <span class="photo-map-credit">&copy; <a href="https://stamen.com" target="_blank">Stamen</a> / <a href="https://stadiamaps.com" target="_blank">Stadia</a></span>
+        <button type="button" class="photo-map-toggle" id="photo-map-toggle" onclick="togglePhotoMap()"></button>
+      </div>
+    </div>
+    <!-- Filled from data/photos.json (the Google Sheet's Photos tab) -->
+    <div id="photos-list-view"><p class="album-status">Loading albums...</p></div>
+    <div class="photo-side" id="photo-side"></div>
   </div>
 </div>
 
@@ -2608,7 +2043,7 @@ function showPage(id, el, skipPush) {
     });
   }
   window.scrollTo(0, 0);
-  if (elId === 'photos') { initPhotoBanner(); initTravelMap(); setTimeout(function() { if (travelMap) travelMap.invalidateSize(); }, 50); }
+  if (elId === 'photos') showPhotosPage();
   // Update page title
   var pageTitles = { home: 'Dean Karlan', publications: 'Dean Karlan - Publications', books: 'Dean Karlan - Books', oce: 'Dean Karlan - OCE USAID Museum', photos: 'Dean Karlan - Photos' };
   document.title = pageTitles[elId] || 'Dean Karlan';
@@ -2626,7 +2061,7 @@ window.addEventListener('popstate', function(e) {
 // Load correct page from URL on initial load
 // URL routing moved to DOMContentLoaded below
 
-// Banner photos rotate from the Favorite Travel Photos album on R2 (tools/photos/albums/favorite-travel-photos.json).
+// Favorites on the Photos page come from the Favorite Travel Photos album on R2 (tools/photos/albums/favorite-travel-photos.json).
 var BANNER_MEDIA = 'https://pub-6f977a1c59704c2fa286ba53f360fd93.r2.dev/favorite-travel-photos/';
 // [id, width of the w/ file, width of the t/ file]; photos under 400 px are left out (blurry at banner size).
 var bannerPhotoPool = [
@@ -2666,83 +2101,133 @@ function warmPhotosPage() {
   }
 }
 
-function initPhotoBanner() {
-  var pool = bannerPhotoPool.slice();
-  for (var i = pool.length - 1; i > 0; i--) {
-    var j = Math.floor(Math.random() * (i + 1));
-    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
-  }
-  for (var k = 0; k < 6; k++) {
-    var img = document.getElementById('banner-' + k);
-    if (img) {
-      var id = pool[k][0], ww = pool[k][1], tw = pool[k][2];
-      img.srcset = BANNER_MEDIA + 't/' + id + '.jpg ' + tw + 'w' + (ww > tw ? ', ' + BANNER_MEDIA + 'w/' + id + '.jpg ' + ww + 'w' : '');
-      img.sizes = '(max-width: 768px) 45vw, 260px';  // wider than the tile: landscape photos are cropped to fit
-      img.src = BANNER_MEDIA + 't/' + id + '.jpg';
-      img.alt = 'Favorite travel photo';
-      var link = img.parentElement;
-      if (link && link.tagName === 'A') link.href = '/photos/favorite-travel-photos/#' + encodeURIComponent(id);
+// ---- Photos page ----
+var MOBILE_PHOTOS = '(max-width: 960px)';
+var photoMapOpen = false;
+var photoFavOrder = null;   // the favorites in random order, picked once per visit
+var photoFavShown = '';
+
+function photoFavHtml(p, sizes) {
+  var id = p[0], ww = p[1], tw = p[2], t = BANNER_MEDIA + 't/' + id + '.jpg';
+  return '<a href="/photos/favorite-travel-photos/#' + encodeURIComponent(id) + '" title="Open in Favorite Travel Photos"><img src="' + t + '" srcset="' + t + ' ' + tw + 'w' +
+    (ww > tw ? ', ' + BANNER_MEDIA + 'w/' + id + '.jpg ' + ww + 'w' : '') + '" sizes="' + sizes + '" loading="lazy" alt="Favorite travel photo"></a>';
+}
+// Favorites fill the top row, then the right column down to the end of the album list, with no repeats.
+function layoutPhotoFavs() {
+  var list = document.getElementById('photos-list-view');
+  if (!list || !list.offsetHeight) return;  // page not showing
+  if (!photoFavOrder) {
+    photoFavOrder = bannerPhotoPool.slice();
+    for (var i = photoFavOrder.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), tmp = photoFavOrder[i];
+      photoFavOrder[i] = photoFavOrder[j]; photoFavOrder[j] = tmp;
     }
   }
+  var top = photoMapOpen ? 6 : 4, left = photoFavOrder.length - top, h = list.offsetHeight;
+  var one = false, n;
+  if (window.matchMedia(MOBILE_PHOTOS).matches) n = Math.min(left, 8);
+  else if (h > 170 * Math.floor(left / 2) * 1.5) { one = true; n = Math.min(left, Math.max(1, Math.round(h / 245))); }
+  else n = 2 * Math.max(2, Math.min(Math.floor(left / 2), Math.round(h / 172)));
+  var key = [top, n, one].join();
+  if (key === photoFavShown) return;
+  photoFavShown = key;
+  document.getElementById('photo-top').innerHTML = photoFavOrder.slice(0, top).map(function(p) { return photoFavHtml(p, '240px'); }).join('');
+  var side = document.getElementById('photo-side');
+  side.className = 'photo-side' + (one ? ' one' : '');
+  side.innerHTML = photoFavOrder.slice(top, top + n).map(function(p) { return photoFavHtml(p, one ? '380px' : '260px'); }).join('');
 }
 
 var travelMap = null;
 var travelMapMarkers = [];
+var travelMapLayers = {};
+var STADIA_KEY = '1b94e7da-3ef1-4157-9609-3635c1094194';
+function showPhotosPage() {
+  renderPhotoList();
+  layoutPhotoFavs();
+  try { initTravelMap(); sizeTravelMap(); } catch (e) { console.error('Travel map failed:', e); }  // the albums still show without the map
+}
+function togglePhotoMap() {
+  photoMapOpen = !photoMapOpen;
+  sizeTravelMap();
+  layoutPhotoFavs();
+}
 function initTravelMap() {
-  // Build album list from DOM data attributes
-  var travelAlbums = [];
-  var items = document.querySelectorAll('#photos-list-view .album-list')[0];
-  if (items) {
-    var lis = items.querySelectorAll('li[data-lat][data-lng]');
-    for (var i = 0; i < lis.length; i++) {
-      var li = lis[i];
-      var titleEl = li.querySelector('.album-title');
-      var dateEl = li.querySelector('.album-date');
-      var linkEl = li.querySelector('a');
-      travelAlbums.push({
-        name: titleEl ? titleEl.textContent : '',
-        date: dateEl ? dateEl.textContent : '',
-        lat: parseFloat(li.getAttribute('data-lat')),
-        lng: parseFloat(li.getAttribute('data-lng')),
-        url: linkEl ? linkEl.href : ''
-      });
-    }
+  if (typeof L === 'undefined') return;
+  if (!travelMap) {
+    travelMap = L.map('travel-map', { zoomControl: false, attributionControl: false, zoomSnap: 0, minZoom: 0, maxBounds: [[-85, -180], [85, 180]], maxBoundsViscosity: 1.0 }).setView([20, 15], 2);
+    var color = 'https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg?api_key=' + STADIA_KEY;
+    travelMapLayers.big = L.layerGroup([
+      L.tileLayer(color, { maxZoom: 16 }),
+      L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_terrain_labels/{z}/{x}/{y}{r}.png?api_key=' + STADIA_KEY, { maxZoom: 16, opacity: 0.45 })
+    ]);
+    // Small map: the same zoom-2 tiles drawn at quarter size, so they stay sharp.
+    travelMapLayers.small = L.tileLayer(color, { tileSize: 64, zoomOffset: 2, maxZoom: 16, noWrap: true });
+    travelMapLayers.zoom = L.control.zoom();
+    travelMap.on('click', function() { if (!photoMapOpen) togglePhotoMap(); });
   }
-  // Clear old markers
   travelMapMarkers.forEach(function(m) { m.remove(); });
   travelMapMarkers = [];
-  // Create map if first time
-  if (!travelMap) {
-    travelMap = L.map('travel-map', {
-      scrollWheelZoom: true,
-      maxBounds: [[-85, -180], [85, 180]],
-      maxBoundsViscosity: 1.0,
-      minZoom: 2
-    }).setView([20, 15], 2);
-    L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg?api_key=1b94e7da-3ef1-4157-9609-3635c1094194', {
-      attribution: '© <a href="https://stamen.com">Stamen</a> / <a href="https://stadiamaps.com">Stadia</a>',
-      maxZoom: 16
-    }).addTo(travelMap);
-    L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_terrain_labels/{z}/{x}/{y}{r}.png?api_key=1b94e7da-3ef1-4157-9609-3635c1094194', {
-      attribution: '', maxZoom: 16, opacity: 0.45
-    }).addTo(travelMap);
-  }
-  // Add markers
-  travelAlbums.forEach(function(a) {
+  ((photoGroups && photoGroups['Travel Photos']) || []).forEach(function(a) {
+    var c = (a.location || '').split(',').map(parseFloat);
+    if (c.length !== 2 || isNaN(c[0]) || isNaN(c[1])) return;
     var icon = L.divIcon({ className: '', html: '<div class="album-dot"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
-    var marker = L.marker([a.lat, a.lng], { icon: icon }).addTo(travelMap);
-    marker.bindTooltip('<b>' + a.name + '</b><br><span style="color:#64748b;font-size:0.8rem">' + a.date + '</span>', {
+    var marker = L.marker(c, { icon: icon, keyboard: photoMapOpen, title: '' }).addTo(travelMap);
+    marker.bindTooltip('<b>' + photoEsc(a.name.trim()) + '</b><br><span style="color:#64748b;font-size:0.8rem">' + photoEsc(photoDateText(a.date)) + '</span>', {
       direction: 'top', offset: [0, -8], className: 'album-tooltip'
     });
-    marker.on('click', function() { window.location.href = a.url; });
+    marker.on('click', function() { if (photoMapOpen && a.url) window.location.href = a.url; });
     travelMapMarkers.push(marker);
   });
 }
+// Switch the one map between its small, fixed form and the full-width one that pans and zooms.
+function sizeTravelMap() {
+  document.getElementById('photos-layout').classList.toggle('map-open', photoMapOpen);
+  var btn = document.getElementById('photo-map-toggle'), label = photoMapOpen ? 'Shrink map' : 'Expand map';
+  btn.title = label;
+  btn.setAttribute('aria-label', label);
+  btn.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    (photoMapOpen ? 'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7' : 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7') + '"></path></svg>';
+  if (!travelMap) return;
+  ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard'].forEach(function(k) {
+    if (travelMap[k]) travelMap[k][photoMapOpen ? 'enable' : 'disable']();
+  });
+  travelMap.invalidateSize({ animate: false });
+  if (photoMapOpen) {
+    travelMapLayers.small.remove();
+    travelMap.options.zoomSnap = 1;
+    travelMap.setMinZoom(2);
+    travelMap.setView([20, 15], 2, { animate: false });
+    travelMapLayers.big.addTo(travelMap);
+    travelMapLayers.zoom.addTo(travelMap);
+  } else {
+    travelMapLayers.big.remove();
+    travelMapLayers.zoom.remove();
+    travelMapMarkers.forEach(function(m) { m.closeTooltip(); });
+    travelMap.options.zoomSnap = 0;
+    travelMap.setMinZoom(0);
+    var w = document.getElementById('travel-map').clientWidth;
+    if (w) travelMap.setView([23.3, 0], Math.log(w / 256) / Math.LN2, { animate: false });
+    travelMapLayers.small.addTo(travelMap);
+  }
+}
+var photoResizeTimer = null;
+window.addEventListener('resize', function() {
+  clearTimeout(photoResizeTimer);
+  photoResizeTimer = setTimeout(function() {
+    if (!document.getElementById('photos').classList.contains('active')) return;
+    if (photoMapOpen) { if (travelMap) travelMap.invalidateSize(); } else sizeTravelMap();
+    layoutPhotoFavs();
+  }, 150);
+});
 
-// Section titles shown on the page. The keys are the group names used in the Google Sheet.
-var photoGroupLabels = { 'Travel Photos': 'Travel', 'Family Photos': 'Family', 'Project Photos': 'Research &amp; IPA', 'Other': 'Mishmash' };
+// Tabs, in order. The keys are the group names used in the Google Sheet.
+var photoTabs = [['Travel Photos', 'Travel'], ['Family Photos', 'Family'], ['Bike Trips', 'Bike Trips'], ['Project Photos', 'Research & IPA'], ['Other', 'Mishmash']];
+var PHOTO_ROWS = 15;        // albums shown before the Expand button
 var photoGroups = null;
-var photoSort = { col: 'date', asc: false };
+var photoTab = 'Travel Photos';
+var photoExpanded = {};
+var photoSorts = {};        // per tab: { col: 'date' | 'location', asc: bool }
+function photoEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function photoDateNum(ds) {
   var months = {january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
   if (!ds) return 0;
@@ -2750,80 +2235,62 @@ function photoDateNum(ds) {
   if (p.length >= 2) return (parseInt(p[p.length-1])||0)*100 + (months[p[0].toLowerCase()]||0);
   return 0;
 }
+function photoDateText(ds) {
+  var t = (ds || '').replace(/\s+/g, ' ').trim(), m = /^([A-Za-z]+) (\d{4})$/.exec(t);
+  return m ? m[2] + ' ' + m[1] : t;  // "2026 December"
+}
+function photoSortOf(g) { return photoSorts[g] || (g === 'Other' ? { col: 'location', asc: true } : { col: 'date', asc: false }); }
 function setPhotoSort(col) {
-  if (photoSort.col === col) photoSort.asc = !photoSort.asc;
-  else { photoSort.col = col; photoSort.asc = (col === 'album'); }
+  var s = photoSortOf(photoTab);
+  photoSorts[photoTab] = { col: col, asc: s.col === col ? !s.asc : col === 'location' };
+  updatePhotoList('[data-sort="' + col + '"]');
+}
+function setPhotoTab(i) { photoTab = photoTabs[i][0]; updatePhotoList('[data-tab="' + i + '"]'); }
+function togglePhotoRows() {
+  photoExpanded[photoTab] = !photoExpanded[photoTab];
+  updatePhotoList('.album-more');
+  if (!photoExpanded[photoTab]) {  // after shrinking from far down the page, bring the tabs back into view
+    var tabs = document.querySelector('.album-tabs');
+    if (tabs.getBoundingClientRect().top < 0) window.scrollTo(0, tabs.getBoundingClientRect().top + window.pageYOffset - 100);
+  }
+}
+function updatePhotoList(focus) {
   renderPhotoList();
+  layoutPhotoFavs();
+  var el = document.querySelector('#photos-list-view ' + focus);
+  if (el) el.focus({ preventScroll: true });
 }
 function renderPhotoList() {
   if (!photoGroups) return;
-  function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-  var col = photoSort.col, dir = photoSort.asc ? 1 : -1;
-  Object.keys(photoGroups).forEach(function(k) {
-    photoGroups[k].sort(function(a, b) {
-      if (col === 'date') {
-        var da = photoDateNum(a.date), db = photoDateNum(b.date);
-        if (!da !== !db) return da ? -1 : 1;  // undated albums always last
-        if (da !== db) return (da - db) * dir;
-        return a.name.localeCompare(b.name);
-      }
-      var c = a.name.trim().localeCompare(b.name.trim(), undefined, { sensitivity: 'base' });
-      return c ? c * dir : photoDateNum(b.date) - photoDateNum(a.date);
-    });
+  var dated = photoTab !== 'Other';  // Mishmash albums have no dates
+  var s = photoSortOf(photoTab), dir = s.asc ? 1 : -1;
+  var byName = function(a, b) { return a.name.trim().localeCompare(b.name.trim(), undefined, { sensitivity: 'base' }); };
+  var albums = photoGroups[photoTab].slice().sort(function(a, b) {
+    var da = photoDateNum(a.date), db = photoDateNum(b.date);
+    if (s.col === 'date') {
+      if (!da !== !db) return da ? -1 : 1;  // undated albums always last
+      return (da - db) * dir || byName(a, b);
+    }
+    return byName(a, b) * dir || db - da;
   });
-  var container = document.getElementById('photos-list-view');
-  var collapsed = {};
-  container.querySelectorAll('.photo-group-title').forEach(function(h) {
-    var ul = h.nextElementSibling;
-    if (ul && ul.style.display === 'none') collapsed[h.dataset.group || ''] = true;
-  });
-  container.innerHTML = '';
-  var arrow = function(c) { return photoSort.col === c ? (photoSort.asc ? ' &#9650;' : ' &#9660;') : ' <span class="sort-idle">&#8693;</span>'; };
-  ['Travel Photos','Family Photos','Bike Trips','Project Photos','Other'].forEach(function(gn) {
-    if (!photoGroups[gn] || !photoGroups[gn].length) return;
-    var h3 = document.createElement('h3');
-    h3.className = 'photo-group-title';
-    h3.dataset.group = gn;
-    h3.onclick = function() { toggleGroup(this); };
-    h3.innerHTML = (photoGroupLabels[gn] || gn) + ' <span class="toggle">' + (collapsed[gn] ? '&#9656;' : '&#9660;') + '</span>';
-    container.appendChild(h3);
-    var ul = document.createElement('ul');
-    ul.className = 'album-list';
-    if (collapsed[gn]) ul.style.display = 'none';
-    var showDate = gn !== 'Other';  // Mishmash albums have no dates
-    var head = document.createElement('li');
-    head.className = 'album-sort-head';
-    head.innerHTML = (showDate ? '<button type="button" class="album-sort-date" onclick="setPhotoSort(\'date\')">Date' + arrow('date') + '</button>' : '') +
-                     '<button type="button" class="album-sort-loc" onclick="setPhotoSort(\'album\')">Album' + arrow('album') + '</button>';
-    ul.appendChild(head);
-    photoGroups[gn].forEach(function(a) {
-      var dateDisplay = a.date ? a.date.replace(/\s+/g,' ').trim() : '';
-      var dm = /^([A-Za-z]+) (\d{4})$/.exec(dateDisplay);
-      if (dm) dateDisplay = dm[2] + ' ' + dm[1];  // "2026 December"
-      var li = document.createElement('li');
-      if (a.location && a.location.indexOf(',') !== -1) {
-        var coords = a.location.split(',');
-        li.setAttribute('data-lat', coords[0].trim());
-        li.setAttribute('data-lng', coords[1].trim());
-      }
+  var total = albums.length, open = photoExpanded[photoTab];
+  if (!open) albums = albums.slice(0, PHOTO_ROWS);
+  var sortBtn = function(col, label, cls) {
+    var on = s.col === col;
+    return '<button type="button" data-sort="' + col + '" class="' + cls + (on ? ' active' : '') + '" onclick="setPhotoSort(\'' + col + '\')" title="Sort by ' + label.toLowerCase() + '">' + label + ' ' + (on ? (s.asc ? '&#9650;' : '&#9660;') : '&#8597;') + '</button>';
+  };
+  document.getElementById('photos-list-view').innerHTML =
+    '<div class="album-tabs">' + photoTabs.map(function(t, i) {
+      var on = t[0] === photoTab;
+      return '<button type="button" data-tab="' + i + '" aria-pressed="' + on + '"' + (on ? ' class="active"' : '') + ' onclick="setPhotoTab(' + i + ')">' + photoEsc(t[1]) + ' <span>' + photoGroups[t[0]].length + '</span></button>';
+    }).join('') + '</div>' +
+    '<div class="album-sort-head">' + (dated ? sortBtn('date', 'Date', 'album-sort-date') : '') + sortBtn('location', dated ? 'Location' : 'Album', 'album-sort-loc') + '</div>' +
+    '<ul class="album-list">' + albums.map(function(a) {
       // An album listed in the sheet before it has a page (no URL yet) shows as plain text, not a dead link.
-      li.innerHTML = (a.url ? '<a href="' + esc(a.url) + '">' : '<span class="album-nolink">') + (showDate ? '<span class="album-date">' + esc(dateDisplay) + '</span>' : '') + '<span class="album-title">' + esc(a.name) + '</span>' + (a.url ? '</a>' : '</span>');
-      ul.appendChild(li);
-    });
-    container.appendChild(ul);
-  });
-}
-
-function toggleGroup(header) {
-  var list = header.nextElementSibling;
-  var toggle = header.querySelector('.toggle');
-  if (list.style.display === 'none') {
-    list.style.display = '';
-    if (toggle) toggle.innerHTML = '&#9660;';
-  } else {
-    list.style.display = 'none';
-    if (toggle) toggle.innerHTML = '&#9656;';
-  }
+      var inner = (dated ? '<span class="album-date">' + photoEsc(photoDateText(a.date)) + '</span>' : '') + '<span class="album-title">' + photoEsc(a.name.trim()) + '</span>';
+      return '<li>' + (a.url ? '<a href="' + photoEsc(a.url) + '">' + inner + '</a>' : '<span class="album-nolink">' + inner + '</span>') + '</li>';
+    }).join('') + '</ul>' +
+    (total > PHOTO_ROWS ? '<button type="button" class="album-more" onclick="togglePhotoRows()">' + (open ? 'Shrink to ' + PHOTO_ROWS : 'Expand to ' + total) + ' Albums</button>' : '');
 }
 
 // Multi-select checkbox dropdowns (Country, Topics)
@@ -3127,15 +2594,11 @@ function refreshFromSheets(silent) {
         else groups['Other'].push(album);
       });
       photoGroups = groups;
-      renderPhotoList();
-      // Rebuild map markers from new data
-      initTravelMap();
-      if (travelMap) travelMap.invalidateSize();
-      // Re-randomize banner photos
-      initPhotoBanner();
+      showPhotosPage();
     })
     .catch(function(e) {
       console.error('Refresh photos failed:', e);
+      if (!photoGroups) document.querySelector('#photos-list-view').innerHTML = '<p class="album-status">The album list did not load. Please reload the page.</p>';
     });
 
   // Refresh USAID Museum (Documents & Media from gid=0, Alumni from gid=184429750)
