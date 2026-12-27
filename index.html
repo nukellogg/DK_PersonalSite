@@ -107,7 +107,7 @@
   .oce-alumni-list li .alumni-role { color: #64748b; }
 
   /* PHOTOS - BANNER COLLAGE */
-  .photo-banner { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 200px; gap: 4px; border-radius: 8px; overflow: hidden; margin-bottom: 2rem; }
+  .photo-banner { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: 170px; gap: 4px; border-radius: 8px; overflow: hidden; margin-bottom: 2rem; }
   .photo-banner a { display: block; min-height: 0; }
   .photo-banner img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s; display: block; }
   .photo-banner a:hover img { opacity: 0.88; }
@@ -188,7 +188,7 @@
     .book-cover { width: 120px; height: 170px; }
 
     .oce-photo-collage { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-    .photo-banner { grid-template-columns: 1fr; grid-template-rows: repeat(3, 120px); }
+    .photo-banner { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 110px); }
     .album-list .album-title { font-size: 0.82rem; }
     .album-list .album-date, .album-sort-head .album-sort-date { width: 6.2rem; font-size: 0.76rem; }
   }
@@ -1985,13 +1985,14 @@ Summary of key results there.</td>
 
 <!-- PHOTOS -->
 <div id="photos" class="page-section">
-  <h2 style="margin-bottom: 0.5rem; font-size: 1.3rem;">Photos</h2>
-
   <!-- BANNER COLLAGE -->
   <div class="photo-banner">
     <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-0" alt="Favorite travel photo"></a>
     <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-1" alt="Favorite travel photo"></a>
     <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-2" alt="Favorite travel photo"></a>
+    <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-3" alt="Favorite travel photo"></a>
+    <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-4" alt="Favorite travel photo"></a>
+    <a href="/photos/favorite-travel-photos/" title="Open in Favorite Travel Photos"><img id="banner-5" alt="Favorite travel photo"></a>
   </div>
 
   <!-- TRAVEL MAP -->
@@ -2001,7 +2002,7 @@ Summary of key results there.</td>
   <div id="photos-list-view">
 
   <!-- TRAVEL PHOTOS -->
-  <h3 class="photo-group-title" onclick="toggleGroup(this)">Travel Photos <span class="toggle">&#9660;</span></h3>
+  <h3 class="photo-group-title" onclick="toggleGroup(this)">Travel <span class="toggle">&#9660;</span></h3>
   <ul class="album-list">
     <li data-lat="68.0" data-lng="24.0"><a href="https://photos.app.goo.gl/Q3hUtte2JSwQpn4h7">
       <div class="album-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
@@ -2451,7 +2452,7 @@ Summary of key results there.</td>
   </ul>
 
   <!-- FAMILY PHOTOS -->
-  <h3 class="photo-group-title" onclick="toggleGroup(this)">Family Photos <span class="toggle">&#9660;</span></h3>
+  <h3 class="photo-group-title" onclick="toggleGroup(this)">Family <span class="toggle">&#9660;</span></h3>
   <ul class="album-list">
     <li><a href="https://photos.google.com/share/AF1QipNVYPfkSKWfxLN9xdbvGGxDlpe-RaabvHmj7z1jHFPJIGHQMUsUBtuJ4OMuVp2QNg?key=MWQySkx2OXktclpfVzRaYXVtS1BXSkZ3Q0tUamJ3">
       <div class="album-thumb" style="background: linear-gradient(135deg, #fddb92, #d1fdff);"></div>
@@ -2524,7 +2525,7 @@ Summary of key results there.</td>
   </ul>
 
   <!-- PROJECT PHOTOS -->
-  <h3 class="photo-group-title" onclick="toggleGroup(this)">Project Photos <span class="toggle">&#9660;</span></h3>
+  <h3 class="photo-group-title" onclick="toggleGroup(this)">Research &amp; IPA <span class="toggle">&#9660;</span></h3>
   <ul class="album-list">
     <li><a href="https://photos.google.com/share/AF1QipMUTI8yl2Qgjo2TOPv0FV3FEYmKB3TmHolByZmsHn9YAP-yKlL_5N1wp3cMCQI_xw?key=Y196bXVLVjJJb3B6dEdNSXZMT3plWFMtT2ZYLW9B">
       <div class="album-thumb" style="background: linear-gradient(135deg, #fccb90, #d57eeb);"></div>
@@ -2554,7 +2555,7 @@ Summary of key results there.</td>
   </ul>
 
   <!-- OTHER -->
-  <h3 class="photo-group-title" onclick="toggleGroup(this)">Other <span class="toggle">&#9660;</span></h3>
+  <h3 class="photo-group-title" onclick="toggleGroup(this)">Mishmash <span class="toggle">&#9660;</span></h3>
   <ul class="album-list">
     <li><a href="https://photos.google.com/share/AF1QipORvQJmz96ryTVIiGu3ft77UYisRSMspRUce1YGhxRCHdelP5o9Wu-AOK0TdaT1KQ?key=S25SeEt4dy12M09wcUVEWkpkS0Ztbnk3cDN2YmhR">
       <div class="album-thumb" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"></div>
@@ -2671,12 +2672,12 @@ function initPhotoBanner() {
     var j = Math.floor(Math.random() * (i + 1));
     var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
   }
-  for (var k = 0; k < 3; k++) {
+  for (var k = 0; k < 6; k++) {
     var img = document.getElementById('banner-' + k);
     if (img) {
       var id = pool[k][0], ww = pool[k][1], tw = pool[k][2];
       img.srcset = BANNER_MEDIA + 't/' + id + '.jpg ' + tw + 'w' + (ww > tw ? ', ' + BANNER_MEDIA + 'w/' + id + '.jpg ' + ww + 'w' : '');
-      img.sizes = '(max-width: 768px) 100vw, 360px';
+      img.sizes = '(max-width: 768px) 45vw, 260px';  // wider than the tile: landscape photos are cropped to fit
       img.src = BANNER_MEDIA + 't/' + id + '.jpg';
       img.alt = 'Favorite travel photo';
       var link = img.parentElement;
@@ -2738,6 +2739,8 @@ function initTravelMap() {
   });
 }
 
+// Section titles shown on the page. The keys are the group names used in the Google Sheet.
+var photoGroupLabels = { 'Travel Photos': 'Travel', 'Family Photos': 'Family', 'Project Photos': 'Research &amp; IPA', 'Other': 'Mishmash' };
 var photoGroups = null;
 var photoSort = { col: 'date', asc: false };
 function photoDateNum(ds) {
@@ -2782,14 +2785,15 @@ function renderPhotoList() {
     h3.className = 'photo-group-title';
     h3.dataset.group = gn;
     h3.onclick = function() { toggleGroup(this); };
-    h3.innerHTML = gn + ' <span class="toggle">' + (collapsed[gn] ? '&#9656;' : '&#9660;') + '</span>';
+    h3.innerHTML = (photoGroupLabels[gn] || gn) + ' <span class="toggle">' + (collapsed[gn] ? '&#9656;' : '&#9660;') + '</span>';
     container.appendChild(h3);
     var ul = document.createElement('ul');
     ul.className = 'album-list';
     if (collapsed[gn]) ul.style.display = 'none';
+    var showDate = gn !== 'Other';  // Mishmash albums have no dates
     var head = document.createElement('li');
     head.className = 'album-sort-head';
-    head.innerHTML = '<button type="button" class="album-sort-date" onclick="setPhotoSort(\'date\')">Date' + arrow('date') + '</button>' +
+    head.innerHTML = (showDate ? '<button type="button" class="album-sort-date" onclick="setPhotoSort(\'date\')">Date' + arrow('date') + '</button>' : '') +
                      '<button type="button" class="album-sort-loc" onclick="setPhotoSort(\'album\')">Album' + arrow('album') + '</button>';
     ul.appendChild(head);
     photoGroups[gn].forEach(function(a) {
@@ -2803,7 +2807,7 @@ function renderPhotoList() {
         li.setAttribute('data-lng', coords[1].trim());
       }
       // An album listed in the sheet before it has a page (no URL yet) shows as plain text, not a dead link.
-      li.innerHTML = (a.url ? '<a href="' + esc(a.url) + '">' : '<span class="album-nolink">') + '<span class="album-date">' + esc(dateDisplay) + '</span><span class="album-title">' + esc(a.name) + '</span>' + (a.url ? '</a>' : '</span>');
+      li.innerHTML = (a.url ? '<a href="' + esc(a.url) + '">' : '<span class="album-nolink">') + (showDate ? '<span class="album-date">' + esc(dateDisplay) + '</span>' : '') + '<span class="album-title">' + esc(a.name) + '</span>' + (a.url ? '</a>' : '</span>');
       ul.appendChild(li);
     });
     container.appendChild(ul);

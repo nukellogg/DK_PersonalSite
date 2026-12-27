@@ -26,13 +26,16 @@
   function section(title, list, best) {
     if (!list.length) return;
     var body = document.getElementById('album-body');
-    var lab = document.createElement('div'); lab.className = 'section-label'; lab.textContent = title;
+    var lab = null;
+    if (title) { lab = document.createElement('div'); lab.className = 'section-label'; lab.textContent = title; }
     var grid = document.createElement('div'); grid.className = 'gallery-grid' + (best ? ' best' : '');
     list.forEach(function (i) { grid.appendChild(tile(i)); });
-    body.appendChild(lab); body.appendChild(grid);
+    if (lab) body.appendChild(lab);
+    body.appendChild(grid);
   }
-  section('Highlights', A.items.filter(function (i) { return i.hl; }), true);
-  section('All Photos', photos);
+  var best = A.items.filter(function (i) { return i.hl; });
+  section('Highlights', best, true);
+  section(best.length ? 'All Photos' : '', photos);  // no heading needed unless Highlights sit above
   section(videos.length === 1 ? 'Video' : 'Videos', videos);
 
   var lb = document.getElementById('lightbox'), content = document.getElementById('lightbox-content'),
