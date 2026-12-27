@@ -21,6 +21,7 @@ Usage:
 import argparse
 import hashlib
 import html
+import io
 import json
 import os
 import re
@@ -146,22 +147,59 @@ def save_jpeg(im, path, long_edge, q=78):
            icc_profile=im.info.get("icc_profile"))
 
 
+def jpeg_parts(b):
+    """Split a JPEG into header segments [(marker, bytes)] and the picture data, up to the end of the
+    main picture. Anything after that (HDR gain maps, embedded previews) is left out."""
+    segs, i = [], 2
+    while b[i + 1] != 0xDA:
+        n = int.from_bytes(b[i + 2:i + 4], "big") + 2
+        segs.append((b[i + 1], b[i:i + n]))
+        i += n
+    start = i
+    while True:
+        i = b.index(b"\xff", i)
+        m = b[i + 1]
+        if m == 0xD9:
+            return segs, b[start:i + 2]
+        i += 2 if m in (0x00, 0xFF) or 0xD0 <= m <= 0xD7 else 2 + int.from_bytes(b[i + 2:i + 4], "big")
+
+
+def clean_jpeg(b):
+    """The same picture, bit for bit, with no location. GPS can sit in the EXIF block, in a second EXIF
+    block (iPhone ProRAW) and in the XMP block that Dropbox writes when it converts HEIC to JPG, so keep
+    one EXIF block without GPS and the colour profile, and drop all other metadata."""
+    import piexif
+    segs, picture = jpeg_parts(b)
+    ex = max((s for m, s in segs if m == 0xE1 and s[4:10] == b"Exif\0\0"), key=len, default=None)
+    keep = [s for m, s in segs if not (0xE0 <= m <= 0xEF or m == 0xFE) or m == 0xEE
+            or (m == 0xE0 and s[4:8] == b"JFIF") or (m == 0xE2 and s[4:15] == b"ICC_PROFILE")]
+    head = b""
+    if ex:
+        e = piexif.load(ex[4:])
+        zeroth = {k: v for k, v in e["0th"].items() if k not in (34665, 34853)}
+        d = piexif.dump({"0th": zeroth, "Exif": e["Exif"]})
+        if len(d) > 65533 or piexif.load(d)["GPS"]:
+            raise ValueError("EXIF could not be cleaned")
+        head = b"\xff\xe1" + (len(d) + 2).to_bytes(2, "big") + d
+    out = b"\xff\xd8" + head + b"".join(keep) + picture
+    for word in (b"GPSL", b"GPSD", b"geo:lat"):
+        if word in out[:len(out) - len(picture)]:
+            raise ValueError("location left in the file")
+    return out
+
+
 def strip_gps_original(src, dst_base, im):
-    """Write the download copy without GPS. Returns the extension used."""
-    ext = os.path.splitext(src)[1].lower()
-    if ext in (".jpg", ".jpeg"):
-        dst = dst_base + ".jpg"
-        try:
-            import piexif
-            ex = piexif.load(src)
-            ex["GPS"] = {}
-            ex.pop("thumbnail", None)
-            piexif.insert(piexif.dump(ex), src, dst)
-            return "jpg"
-        except Exception:
-            pass
+    """Write the download copy without any location. Returns the extension used."""
     dst = dst_base + ".jpg"
-    ImageOps.exif_transpose(im).convert("RGB").save(dst, "JPEG", quality=92,
+    if os.path.splitext(src)[1].lower() in (".jpg", ".jpeg"):
+        try:
+            out = clean_jpeg(open(src, "rb").read())
+            Image.open(io.BytesIO(out)).load()
+            open(dst, "wb").write(out)
+            return "jpg"
+        except Exception as e:
+            print(f"  re-encoding {src}: {e}", file=sys.stderr)
+    ImageOps.exif_transpose(im).convert("RGB").save(dst, "JPEG", quality=92, xmp=b"", exif=b"",
                                                     icc_profile=im.info.get("icc_profile"))
     return "jpg"
 

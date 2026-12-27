@@ -53,7 +53,7 @@ Albums migrated from Google Photos (Dec 2026 onward) keep all images and videos 
 of in the repo; the repo holds only `photos/<slug>/index.html`, which uses the shared
 `photos/_shared/album.css` and `album.js`. See `tools/photos/README.md` (`migrate_album.py`).
 
-**Privacy rules for photos**: Originals carry GPS metadata — always strip EXIF from web copies. Trips are fine to publish. For anything shot at or near a home address, omit the download button or ask Dean first. Never identify people by face in alt text or captions. Never publish images of IDs, cards, passports, or prescriptions. Files in `_Rejects/` are never published.
+**Privacy rules for photos**: Originals carry GPS metadata — always strip EXIF from web copies. Trips are fine to publish. Photos taken at home get the full-size download like any other. Download copies must go through `clean_jpeg` in `tools/photos/migrate_album.py`: Dropbox's JPGs of iPhone photos also hide GPS in an XMP block, and a short Live Photo clip with sound and location after the picture. Never identify people by face in alt text or captions. Never publish images of IDs, cards, passports, or prescriptions. Files in `_Rejects/` are never published.
 
 ## nginx routes
 

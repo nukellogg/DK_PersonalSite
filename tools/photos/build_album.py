@@ -18,8 +18,8 @@ Output (in --out):
 
 Config keys: slug, title, date, group, location, utc_offset_hours, media_base
 (public R2 URL), download_all (Dropbox folder link, dl=1), originals
-({"<relative Dropbox path>": "<shared link with dl=1>"}), no_download (true for
-anything shot at or near home), sections.
+({"<relative Dropbox path>": "<shared link with dl=1>"}), no_download (true hides
+downloads, only when Dean asks for it), sections.
 
 Only files listed with status best/keep in tags.csv are published. Anything
 else (or anything in a _Rejects tree) is skipped.

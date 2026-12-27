@@ -11,7 +11,7 @@ Dropbox (`Photos/<category>/<album>/`, where category is Travel, Family Photos, 
 3. `R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... python3 tools/photos/upload_r2.py --out <scratch> --slug <slug> --bucket <bucket>`
    (keys from the environment only, never committed).
 4. Set `media_base` (public R2 URL) and optional `download_all` / `originals` in the config, rebuild, copy `<scratch>/<slug>.json` to `data/albums/`.
-5. Anything shot at or near home: set `"no_download": true`.
+5. To hide downloads for an album, set `"no_download": true` (only when Dean asks for it).
 
 ## Migrated albums (2026-12, replaces the Google Photos links)
 
@@ -22,7 +22,8 @@ folder) into a site album in one step:
         --date "March  2014" --place "Doha, Qatar" --source "<where the originals are>" --upload
 
 - All media lives on R2 under `<slug>/`: `w/` 2000 px, `t/` 480 px thumbnails and video
-  posters, `v/` 720p videos, `o/` full-resolution originals with GPS removed (served with
+  posters, `v/` 720p videos, `o/` full-resolution originals with every trace of location removed
+  (`clean_jpeg`: EXIF GPS, XMP, and the Live Photo clip that Dropbox hides in its JPGs; served with
   `Content-Disposition: attachment` for the lightbox's download button).
 - The repo gets only `photos/<slug>/index.html` (built from `album_template.html`, using the
   shared `photos/_shared/album.css` and `album.js`) and the manifest in `tools/photos/albums/`.
@@ -33,6 +34,6 @@ folder) into a site album in one step:
   photo in the order taken. With no Best photos, the page has no strip.
 - To show a small tag on a photo (such as where it was taken), add `"cap": "Mali 2010"` to its item in
   `tools/photos/albums/<slug>.json` and run `write_page` again.
-- `--no-download` hides the download button (use for anything shot at or near home).
+- `--no-download` hides the download button (only when Dean asks for it).
 - After the page is live, set the album's URL in the Sheet's Photos tab to
   `https://www.deankarlan.com/photos/<slug>/`.
