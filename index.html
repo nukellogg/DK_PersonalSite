@@ -117,11 +117,20 @@
   .photo-top a, .photo-side a { display: block; position: relative; min-height: 0; background: #e2e8f0; }
   .photo-top img, .photo-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s; display: block; }
   .photo-top a:hover img, .photo-side a:hover img { opacity: 0.88; }
-  .photo-map { grid-area: map; min-width: 0; }
+  .photo-map { grid-area: map; min-width: 0; position: relative; }
   #travel-map { height: 155px; border-radius: 8px; background: #7fcbd6; position: relative; z-index: 0; cursor: pointer; }
   .map-open #travel-map { height: 420px; cursor: grab; }
   .photos-layout:not(.map-open) #travel-map .leaflet-marker-icon { pointer-events: none; }
   .photos-layout:not(.map-open) #travel-map .leaflet-tile { width: 65px !important; height: 65px !important; mix-blend-mode: normal !important; }  /* 1px overlap hides seams between scaled tiles */
+  .map-lens { position: absolute; z-index: 101; pointer-events: none; display: none; width: 180px; height: 180px; margin: -90px 0 0 -90px; }
+  .map-lens.on { display: block; }
+  .map-lens-glass { width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 3px solid #fff; overflow: hidden; position: relative; background: #7fcbd6; box-shadow: 0 4px 18px rgba(0,0,0,0.4); }
+  .map-lens-world { position: absolute; left: 0; top: 0; will-change: transform; }
+  .map-lens-world img { position: absolute; display: block; max-width: none; }
+  .map-lens-world i { position: absolute; width: 11px; height: 11px; margin: -6px 0 0 -6px; box-sizing: border-box; background: #1e40af; border: 1.5px solid #fff; border-radius: 50%; }
+  .map-lens-world i.hit { width: 17px; height: 17px; margin: -9px 0 0 -9px; background: #dc2626; border-width: 2px; z-index: 2; }
+  .map-lens-label { position: absolute; top: 100%; left: 50%; margin-top: 6px; transform: translateX(-50%); width: max-content; max-width: 240px; box-sizing: border-box; padding: 5px 10px; border-radius: 6px; background: #1a2332; color: #fff; font-family: system-ui, sans-serif; font-size: 0.82rem; line-height: 1.35; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .map-lens-label span { display: block; color: #cbd5e1; font-size: 0.76rem; }
   .photo-map-foot { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: -1.2rem; }
   .map-open .photo-map-foot { margin-bottom: 0; }
   .photo-map-credit, .photo-map-credit a { font-family: system-ui, sans-serif; font-size: 0.68rem; color: #64748b; text-decoration: none; }
@@ -2163,10 +2172,12 @@ function initTravelMap() {
     // Small map: the same zoom-2 tiles drawn at quarter size, so they stay sharp.
     travelMapLayers.small = L.tileLayer(color, { tileSize: 64, zoomOffset: 2, maxZoom: 16, noWrap: true });
     travelMapLayers.zoom = L.control.zoom();
-    travelMap.on('click', function() { if (!photoMapOpen) togglePhotoMap(); });
+    initMapLens();
   }
   travelMapMarkers.forEach(function(m) { m.remove(); });
   travelMapMarkers = [];
+  hideMapLens();
+  mapLens.dots = null;
   ((photoGroups && photoGroups['Travel Photos']) || []).forEach(function(a) {
     var c = (a.location || '').split(',').map(parseFloat);
     if (c.length !== 2 || isNaN(c[0]) || isNaN(c[1])) return;
@@ -2176,12 +2187,96 @@ function initTravelMap() {
       direction: 'top', offset: [0, -8], className: 'album-tooltip'
     });
     marker.on('click', function() { if (photoMapOpen && a.url) window.location.href = a.url; });
+    marker.album = a;
     travelMapMarkers.push(marker);
+  });
+}
+// Magnifying lens over the small map: follows the mouse, names the dot nearest to it, and a click opens that album.
+var MAP_LENS_ZOOM = 4;
+var mapLens = { dots: null, hit: null };
+function hideMapLens() {
+  if (mapLens.el) mapLens.el.classList.remove('on');
+  mapLens.hit = null;
+}
+function buildMapLens() {
+  var z = travelMap.getZoom(), tile = travelMap.getSize().x * MAP_LENS_ZOOM / 4;  // the world is 4 x 4 tiles at zoom 2
+  mapLens.dots = travelMapMarkers.map(function(m) {
+    var pt = travelMap.project(m.getLatLng(), z);
+    return { x: pt.x * MAP_LENS_ZOOM, y: pt.y * MAP_LENS_ZOOM, album: m.album };
+  });
+  // Push overlapping dots apart so that each trip can be picked on its own.
+  var d = mapLens.dots, gap = 15;
+  for (var step = 0, moved = true; moved && step < 200; step++) {
+    moved = false;
+    for (var i = 0; i < d.length; i++) for (var j = i + 1; j < d.length; j++) {
+      var dx = d[j].x - d[i].x, dy = d[j].y - d[i].y, dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist >= gap - 0.1) continue;
+      if (dist < 0.01) { dx = Math.cos(i + j); dy = Math.sin(i + j); dist = 1; }  // same spot: any direction, but always the same one
+      var push = (gap - Math.min(dist, gap)) / 2 || gap / 2;
+      dx *= push / dist; dy *= push / dist;
+      d[i].x -= dx; d[i].y -= dy; d[j].x += dx; d[j].y += dy;
+      moved = true;
+    }
+  }
+  var html = '';
+  for (var x = -1; x < 5; x++) for (var y = 0; y < 4; y++) {  // one extra column each side, so the lens has no blank edge
+    html += '<img alt="" src="https://tiles.stadiamaps.com/tiles/stamen_watercolor/2/' + (x + 4) % 4 + '/' + y + '.jpg?api_key=' + STADIA_KEY + '" style="left:' + x * tile + 'px;top:' + y * tile + 'px;width:' + (tile + 1) + 'px;height:' + (tile + 1) + 'px">';
+  }
+  mapLens.world.innerHTML = html + d.map(function(p) { return '<i style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px"></i>'; }).join('');
+  var nodes = mapLens.world.getElementsByTagName('i');
+  d.forEach(function(p, k) { p.node = nodes[k]; });
+}
+function moveMapLens(e) {
+  if (photoMapOpen || e.pointerType === 'touch') return hideMapLens();
+  var box = document.getElementById('travel-map').getBoundingClientRect();
+  if (!mapLens.dots) buildMapLens();
+  var px = e.clientX - box.left, py = e.clientY - box.top, origin = travelMap.getPixelBounds().min;
+  var wx = (px + origin.x) * MAP_LENS_ZOOM, wy = (py + origin.y) * MAP_LENS_ZOOM;
+  mapLens.el.style.left = px + 'px';
+  mapLens.el.style.top = py + 'px';
+  mapLens.world.style.transform = 'translate(' + (87 - wx) + 'px,' + (87 - wy) + 'px)';
+  var hit = null, best = 24;
+  mapLens.dots.forEach(function(p) {
+    var dist = Math.sqrt((p.x - wx) * (p.x - wx) + (p.y - wy) * (p.y - wy));
+    if (dist < best) { best = dist; hit = p; }
+  });
+  if (hit !== mapLens.hit || !mapLens.el.classList.contains('on')) {
+    if (mapLens.hit) mapLens.hit.node.className = '';
+    if (hit) hit.node.className = 'hit';
+    mapLens.hit = hit;
+    mapLens.label.innerHTML = hit ? photoEsc(hit.album.name.trim()) + '<span>' + photoEsc(photoDateText(hit.album.date)) + '</span>' : 'Click to expand the map';
+    mapLens.el.classList.add('on');
+  }
+  // Keep the label inside the window.
+  var half = mapLens.label.offsetWidth / 2, over = Math.max(0, e.clientX + half + 8 - document.documentElement.clientWidth) - Math.max(0, 8 + half - e.clientX);
+  mapLens.label.style.marginLeft = -over + 'px';
+}
+function initMapLens() {
+  var map = document.getElementById('travel-map'), el = document.createElement('div');
+  el.className = 'map-lens';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div class="map-lens-glass"><div class="map-lens-world"></div></div><div class="map-lens-label"></div>';
+  map.parentElement.appendChild(el);
+  mapLens.el = el;
+  mapLens.world = el.querySelector('.map-lens-world');
+  mapLens.label = el.querySelector('.map-lens-label');
+  map.addEventListener('pointermove', moveMapLens);
+  map.addEventListener('pointerleave', hideMapLens);
+  map.addEventListener('pointercancel', hideMapLens);
+  window.addEventListener('scroll', hideMapLens, { passive: true });
+  travelMap.on('click', function(e) {
+    if (photoMapOpen) return;
+    var url = mapLens.hit && mapLens.hit.album.url, o = e.originalEvent || {};
+    if (!url) togglePhotoMap();
+    else if (o.ctrlKey || o.metaKey) window.open(url, '_blank');
+    else window.location.href = url;
   });
 }
 // Switch the one map between its small, fixed form and the full-width one that pans and zooms.
 function sizeTravelMap() {
   document.getElementById('photos-layout').classList.toggle('map-open', photoMapOpen);
+  hideMapLens();
+  mapLens.dots = null;  // sizes may have changed: rebuild on the next hover
   var btn = document.getElementById('photo-map-toggle'), label = photoMapOpen ? 'Shrink map' : 'Expand map';
   btn.title = label;
   btn.setAttribute('aria-label', label);
