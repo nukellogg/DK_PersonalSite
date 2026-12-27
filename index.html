@@ -2178,7 +2178,7 @@ function initTravelMap() {
   travelMapMarkers = [];
   hideMapLens();
   mapLens.dots = null;
-  ((photoGroups && photoGroups['Travel Photos']) || []).forEach(function(a) {
+  ((photoGroups && photoGroups['Travel']) || []).forEach(function(a) {
     var c = (a.location || '').split(',').map(parseFloat);
     if (c.length !== 2 || isNaN(c[0]) || isNaN(c[1])) return;
     var icon = L.divIcon({ className: '', html: '<div class="album-dot"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
@@ -2315,11 +2315,13 @@ window.addEventListener('resize', function() {
   }, 150);
 });
 
-// Tabs, in order. The keys are the group names used in the Google Sheet.
-var photoTabs = [['Travel Photos', 'Travel'], ['Family Photos', 'Family'], ['Bike Trips', 'Bike Trips'], ['Project Photos', 'Research & IPA'], ['Other', 'Mishmash']];
+// Tabs, in order. These are also the choices in the Google Sheet's "Group for Album" pulldown:
+// to rename or add one, change it here and in the pulldown (Photos tab, column D).
+var photoTabs = ['Travel', 'Family', 'Bike Trips', 'Research & IPA', 'Mishmash'];
+var photoOldGroups = { 'Travel Photos': 'Travel', 'Family Photos': 'Family', 'Project Photos': 'Research & IPA', 'Other': 'Mishmash' };  // names used before Dec 27, 2026
 var PHOTO_ROWS = 15;        // albums shown before the Expand button
 var photoGroups = null;
-var photoTab = 'Travel Photos';
+var photoTab = 'Travel';
 var photoExpanded = {};
 var photoSorts = {};        // per tab: { col: 'date' | 'location', asc: bool }
 function photoEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -2334,13 +2336,13 @@ function photoDateText(ds) {
   var t = (ds || '').replace(/\s+/g, ' ').trim(), m = /^([A-Za-z]+) (\d{4})$/.exec(t);
   return m ? m[2] + ' ' + m[1] : t;  // "2026 December"
 }
-function photoSortOf(g) { return photoSorts[g] || (g === 'Other' ? { col: 'location', asc: true } : { col: 'date', asc: false }); }
+function photoSortOf(g) { return photoSorts[g] || (g === 'Mishmash' ? { col: 'location', asc: true } : { col: 'date', asc: false }); }
 function setPhotoSort(col) {
   var s = photoSortOf(photoTab);
   photoSorts[photoTab] = { col: col, asc: s.col === col ? !s.asc : col === 'location' };
   updatePhotoList('[data-sort="' + col + '"]');
 }
-function setPhotoTab(i) { photoTab = photoTabs[i][0]; updatePhotoList('[data-tab="' + i + '"]'); }
+function setPhotoTab(i) { photoTab = photoTabs[i]; updatePhotoList('[data-tab="' + i + '"]'); }
 function togglePhotoRows() {
   photoExpanded[photoTab] = !photoExpanded[photoTab];
   updatePhotoList('.album-more');
@@ -2357,7 +2359,7 @@ function updatePhotoList(focus) {
 }
 function renderPhotoList() {
   if (!photoGroups) return;
-  var dated = photoTab !== 'Other';  // Mishmash albums have no dates
+  var dated = photoTab !== 'Mishmash';  // Mishmash albums have no dates
   var s = photoSortOf(photoTab), dir = s.asc ? 1 : -1;
   var byName = function(a, b) { return a.name.trim().localeCompare(b.name.trim(), undefined, { sensitivity: 'base' }); };
   var albums = photoGroups[photoTab].slice().sort(function(a, b) {
@@ -2376,8 +2378,8 @@ function renderPhotoList() {
   };
   document.getElementById('photos-list-view').innerHTML =
     '<div class="album-tabs">' + photoTabs.map(function(t, i) {
-      var on = t[0] === photoTab;
-      return '<button type="button" data-tab="' + i + '" aria-pressed="' + on + '"' + (on ? ' class="active"' : '') + ' onclick="setPhotoTab(' + i + ')">' + photoEsc(t[1]) + ' <span>' + photoGroups[t[0]].length + '</span></button>';
+      var on = t === photoTab;
+      return '<button type="button" data-tab="' + i + '" aria-pressed="' + on + '"' + (on ? ' class="active"' : '') + ' onclick="setPhotoTab(' + i + ')">' + photoEsc(t) + ' <span>' + photoGroups[t].length + '</span></button>';
     }).join('') + '</div>' +
     '<div class="album-sort-head">' + (dated ? sortBtn('date', 'Date', 'album-sort-date') : '') + sortBtn('location', dated ? 'Location' : 'Album', 'album-sort-loc') + '</div>' +
     '<ul class="album-list">' + albums.map(function(a) {
@@ -2676,17 +2678,15 @@ function refreshFromSheets(silent) {
         if (p.length >= 2) return (parseInt(p[p.length-1])||0)*100 + (months[p[0].toLowerCase()]||0);
         return 0;
       }
-      var groups = {'Travel Photos':[],'Family Photos':[],'Bike Trips':[],'Project Photos':[],'Other':[]};
+      var groups = {};
+      photoTabs.forEach(function(t) { groups[t] = []; });
       rows.forEach(function(f) {
         if (f.length < 4 || !f[0]) return;
         var g = (f[3]||'').trim();
         var loc = (f[4]||'').trim();
         var album = {name:f[0], date:f[1]||'', url:f[2]||'', location:loc};
-        if (g === 'Travel Photos') groups['Travel Photos'].push(album);
-        else if (g === 'Family Photos') groups['Family Photos'].push(album);
-        else if (g.indexOf('Bike Trips') === 0) groups['Bike Trips'].push(album);
-        else if (g === 'Project Photos') groups['Project Photos'].push(album);
-        else groups['Other'].push(album);
+        g = photoOldGroups[g] || g;
+        (groups[g] || groups['Mishmash']).push(album);  // anything unrecognized goes to Mishmash
       });
       photoGroups = groups;
       showPhotosPage();
