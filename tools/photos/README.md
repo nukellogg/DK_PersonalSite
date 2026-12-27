@@ -31,6 +31,8 @@ folder) into a site album in one step:
 - For albums chosen in the Photo review page (from Dec 2026), pass `--highlights 0 --best "a.jpg,b.jpg"`:
   exactly the photos marked Best become the Highlights strip, and All Photos below shows every
   photo in the order taken. With no Best photos, the page has no strip.
+- To show a small tag on a photo (such as where it was taken), add `"cap": "Mali 2010"` to its item in
+  `tools/photos/albums/<slug>.json` and run `write_page` again.
 - `--no-download` hides the download button (use for anything shot at or near home).
 - After the page is live, set the album's URL in the Sheet's Photos tab to
   `https://www.deankarlan.com/photos/<slug>/`.

@@ -144,3 +144,6 @@ nav li a:hover, nav li a.active { color: #fff; background: rgba(255,255,255,0.08
 .lightbox-actions a.dl { color: #fff; border-color: #64748b; }
 .lightbox-caption { color: #94a3b8; font-size: 0.8rem; margin-top: 0.4rem; font-family: sans-serif; }
 .empty-note { color: #64748b; font-size: 0.9rem; padding: 1rem 0; }
+.gallery-item .tag { position: absolute; left: 6px; bottom: 6px; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.78rem; padding: 2px 8px; border-radius: 3px; font-family: sans-serif; }
+.lightbox-tag { color: #e2e8f0; font-size: 1rem; margin-top: 0.6rem; text-align: center; font-family: sans-serif; }
+@media (max-width: 640px) { .gallery-item .tag { font-size: 0.6rem; left: 3px; bottom: 3px; padding: 1px 4px; } }

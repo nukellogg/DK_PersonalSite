@@ -1,6 +1,7 @@
 /* Shared album page script. Each album page defines ALBUM before loading this file:
    ALBUM = {title, media (R2 base incl. slug/), download (bool), items: [
-     {id, w, h, hl (highlight), v (video: 1), d (seconds), o (original file extension)} ]} */
+     {id, w, h, hl (highlight), v (video: 1), d (seconds), o (original file extension),
+      cap (optional short tag, such as where it was taken)} ]} */
 (function () {
   var A = window.ALBUM, M = A.media;
   var photos = A.items.filter(function (i) { return !i.v; });
@@ -18,6 +19,7 @@
     if (i.w && i.h) { img.width = 480; img.height = Math.round(480 * i.h / i.w); }
     div.appendChild(img);
     if (i.v) { var s = document.createElement('span'); s.className = 'dur'; s.textContent = fmt(i.d); div.appendChild(s); }
+    if (i.cap) { var c = document.createElement('span'); c.className = 'tag'; c.textContent = i.cap; div.appendChild(c); img.alt = i.cap; }
     div.onclick = function () { open(order.indexOf(i)); };
     return div;
   }
@@ -42,6 +44,7 @@
     } else {
       content.innerHTML = '<img src="' + web(i) + '" alt="Photo from ' + A.title.replace(/"/g, '&quot;') + '">';
     }
+    if (i.cap) { var c = document.createElement('div'); c.className = 'lightbox-tag'; c.textContent = i.cap; content.appendChild(c); }
     actions.innerHTML = (A.download && i.o) ? '<a class="dl" href="' + M + 'o/' + i.id + '.' + i.o + '" download>Download full resolution</a>' : '';
     counter.textContent = (k + 1) + ' / ' + order.length;
   }
