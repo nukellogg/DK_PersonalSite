@@ -205,16 +205,23 @@ def strip_gps_original(src, dst_base, im):
 
 
 def strip_video_original(src, dst_base):
+    """Write the download copy: the same picture and sound, without metadata or data tracks (either can
+    hold the location). iPhone clips that Google Photos named .mp4 are really .mov files, and a .3gp may
+    hold video that only a .mov can. Returns the extension used, or None."""
     ext = os.path.splitext(src)[1].lower().lstrip(".")
     ext = {"m4v": "mp4"}.get(ext, ext)
-    dst = dst_base + "." + ext
-    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-map", "0", "-c", "copy",
-                        "-map_metadata", "-1", "-map_metadata:s", "-1", dst], capture_output=True)
-    if r.returncode != 0:
+    with open(src, "rb") as f:
+        if f.read(12)[8:] == b"qt  ":
+            ext = "mov"
+    for e in dict.fromkeys((ext, "mov")):
+        dst = dst_base + "." + e
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-map", "0:v", "-map", "0:a?", "-c", "copy",
+                            "-map_metadata", "-1", "-map_metadata:s", "-1", dst], capture_output=True)
+        if r.returncode == 0:
+            return e
         if os.path.exists(dst):
             os.remove(dst)
-        return None
-    return ext
+    return None
 
 
 def quality(im):
