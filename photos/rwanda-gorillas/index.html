@@ -101,6 +101,7 @@ nav li a:hover, nav li a.active { color: #fff; background: rgba(255,255,255,0.08
   padding: 0.4rem 1rem; border: 1px solid #475569; border-radius: 4px;
   transition: all 0.2s;
 }
+.lightbox-actions a.dl { color: #fff; border-color: #64748b; }
 .lightbox-actions a:hover { color: #fff; border-color: #fff; }
 .lightbox-counter {
   color: #64748b; font-size: 0.8rem; margin-top: 0.6rem;
@@ -247,26 +248,26 @@ var PHOTOS = [
 
 var MEDIA = "https://pub-6f977a1c59704c2fa286ba53f360fd93.r2.dev/rwanda-gorillas/";
 var VIDEOS = [
-  {v:"2026-12-01-09-48-21-clip", d:26},
-  {v:"2026-12-01-09-57-55", d:26},
-  {v:"2026-12-01-10-05-52-clip", d:54},
-  {v:"2026-12-01-10-17-14-clip", d:26},
-  {v:"2026-12-01-10-38-54", d:10},
-  {v:"2026-12-01-10-39-24-clip", d:25}
+  {v:"2026-12-01-09-48-21-clip", d:26, o:"mov"},
+  {v:"2026-12-01-09-57-55", d:26, o:"mov"},
+  {v:"2026-12-01-10-05-52-clip", d:54, o:"mov"},
+  {v:"2026-12-01-10-17-14-clip", d:26, o:"mov"},
+  {v:"2026-12-01-10-38-54", d:10, o:"mov"},
+  {v:"2026-12-01-10-39-24-clip", d:25, o:"mov"}
 ];
 var CHRIS_VIDEOS = [
-  {v:"pxl-20261201-074953337-clip", d:10},
-  {v:"pxl-20261201-075207537-clip", d:18},
-  {v:"pxl-20261201-075814779", d:16},
-  {v:"pxl-20261201-080349923-clip", d:25},
-  {v:"pxl-20261201-080522421-clip", d:55},
-  {v:"pxl-20261201-080905272-clip", d:14},
-  {v:"pxl-20261201-081710449-clip", d:24},
-  {v:"pxl-20261201-082223937", d:3},
-  {v:"pxl-20261201-083443130-clip", d:26},
-  {v:"pxl-20261201-083546281-clip", d:26},
-  {v:"pxl-20261201-083853228", d:10},
-  {v:"pxl-20261201-083923502-clip", d:33}
+  {v:"pxl-20261201-074953337-clip", d:10, o:"mp4"},
+  {v:"pxl-20261201-075207537-clip", d:18, o:"mp4"},
+  {v:"pxl-20261201-075814779", d:16, o:"mp4"},
+  {v:"pxl-20261201-080349923-clip", d:25, o:"mp4"},
+  {v:"pxl-20261201-080522421-clip", d:55, o:"mp4"},
+  {v:"pxl-20261201-080905272-clip", d:14, o:"mp4"},
+  {v:"pxl-20261201-081710449-clip", d:24, o:"mp4"},
+  {v:"pxl-20261201-082223937", d:3, o:"mp4"},
+  {v:"pxl-20261201-083443130-clip", d:26, o:"mp4"},
+  {v:"pxl-20261201-083546281-clip", d:26, o:"mp4"},
+  {v:"pxl-20261201-083853228", d:10, o:"mp4"},
+  {v:"pxl-20261201-083923502-clip", d:33, o:"mp4"}
 ];
 
 var allItems = [];
@@ -274,6 +275,7 @@ var currentIdx = 0;
 
 function thumbUrl(slug) { return 'thumb/' + slug + '.jpg'; }
 function webUrl(slug) { return 'web/' + slug + '.jpg'; }
+function fullUrl(i) { return MEDIA + 'o/' + (i.f || i.v) + '.' + (i.o || 'jpg'); }
 
 function buildGallery() {
   var bestGrid = document.getElementById('best-grid');
@@ -336,11 +338,10 @@ function showItem(idx) {
 
   if (item.v) {
     content.innerHTML = '<video controls autoplay playsinline preload="metadata" poster="' + MEDIA + 't/' + item.v + '-large.jpg" src="' + MEDIA + 'v/' + item.v + '.mp4"></video>';
-    actions.innerHTML = '';
   } else {
     content.innerHTML = '<img src="' + webUrl(item.f) + '" alt="Gorilla trek photo">';
-    actions.innerHTML = '';
   }
+  actions.innerHTML = '<a class="dl" href="' + fullUrl(item) + '" download>Download full resolution</a>';
   counter.textContent = (idx + 1) + ' / ' + allItems.length;
 }
 
